@@ -112,7 +112,7 @@ button,input,select{font:inherit}
     <div id="reg-msg" class="msg" role="status"></div>
     <form id="regForm">
       <div class="group"><label class="lbl-a" for="r-user">Username</label><input class="inp-a" id="r-user" name="username" placeholder="Enter username" pattern="^[A-Z][a-zA-Z]*[0-9]+$" title="First letter must be capital, followed by letters and ending with numbers" required><span class="hint">First letter must be capital; username must end with numbers</span></div>
-      <div class="group"><label class="lbl-a" for="r-phone">Phone Number</label><input class="inp-a" id="r-phone" name="phone" type="tel" placeholder="Enter phone number with country code" pattern="^\+?[0-9]{6,16}$" required></div>
+      <div class="group"><label class="lbl-a" for="r-phone">Phone Number (With Country Code)</label><input class="inp-a" id="r-phone" name="phone" type="tel" placeholder="e.g. +8801712345678" pattern="^\+[1-9][0-9]{9,14}$" title="Must start with + and country code (e.g. +8801712345678)" required><span class="hint">Include + and your country code (e.g. +880, +91, +1)</span></div>
       <div class="group"><label class="lbl-a" for="r-pass">Login Password</label><div class="pass-wrap"><input class="inp-a" id="r-pass" type="password" name="password" placeholder="Enter login password" pattern="^[A-Z][a-zA-Z]*[0-9]+$" title="First letter must be capital, followed by letters and ending with numbers" required><button class="show-btn" type="button" data-toggle="r-pass">Show</button></div><span class="hint">First letter must be capital; password must end with numbers</span></div>
       <div class="group"><label class="lbl-a" for="r-cpass">Confirm Password</label><div class="pass-wrap"><input class="inp-a" id="r-cpass" type="password" name="confirm_password" placeholder="Confirm your password" required><button class="show-btn" type="button" data-toggle="r-cpass">Show</button></div></div>
       <div class="group"><label class="lbl-a" for="r-code">Invitation Code *</label><input class="inp-a" id="r-code" name="invitation_code" placeholder="Enter invitation code" required></div>
@@ -197,7 +197,6 @@ button,input,select{font:inherit}
   <div class="marq">
    <marquee scrollamount="4">📢 Welcome to AI Shop! Complete 30 daily smart orders to unlock instant USDT (BEP-20) withdrawal. 24/7 AI Auto-Match System Active!</marquee>
   </div>
-
   <div class="hero-cards">
    <div class="hcard c1" onclick="navTo('Orders')">
     <div style="font-size:22px;margin-bottom:6px">⚡</div>
@@ -252,8 +251,7 @@ button,input,select{font:inherit}
   </div>
   <div class="pgrid" id="shopGrid"></div>
  </div>
-
- <!-- 4. SUPPORT PAGE -->
+<!-- 4. SUPPORT PAGE -->
  <div id="pgSupport" style="display:none">
   <div class="hdr"><span>💬 Customer Support</span><span style="font-size:12px;color:#16a34a;font-weight:700">● Online</span></div>
   <div class="cd">
@@ -304,7 +302,6 @@ button,input,select{font:inherit}
   <button class="btn" id="pAction" style="margin-top:12px">OK</button>
  </div>
 </div>
-
 <!-- TOP UP MODAL -->
 <div class="ov" id="topupModal">
  <div class="hdr" style="justify-content:flex-start;gap:12px"><span onclick="closeM('topupModal')" style="cursor:pointer">←</span><span>Top Up (USDT)</span></div>
@@ -331,7 +328,7 @@ button,input,select{font:inherit}
  <div class="menu" onclick="showBox()"><span>AI Password</span><span>›</span></div>
  <div class="cd" id="sb" style="display:none"><b>Enter AI Password</b><input type="password" id="pi" class="inp" placeholder="Enter password..." autocomplete="new-password"><button class="btn" onclick="verify()">Unlock</button></div>
  <div id="ap" style="display:none">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0"><b style="color:#16a34a;font-size:15px">🔓 Admin Panel</b><span class="badge" id="n1">🔔 2 New</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0"><b style="color:#16a34a;font-size:15px">🔓 Admin Panel</b><span class="badge" id="n1">🔔 0 New</span></div>
   <div class="cd"><h4>💸 Withdraw Requests (USDT BEP-20)</h4><div id="wReqList"><div style="font-size:12px;color:#94a3b8;margin-top:6px">No pending withdraw requests.</div></div></div>
   <div class="cd"><h4>✅ User Access (Accept)</h4><div class="row"><div><b id="admUser">Alice780</b><br><small id="admPhone" style="color:#475569;font-size:11px">📞 +8801712-345678</small></div><button class="ok" onclick="acceptUser(this)">Accept</button></div></div>
   <div class="cd"><h4>💰 Demo Deposit</h4><select id="du" class="inp"><option id="optUser" value="Alice780">Select User: Alice780</option><option value="Aidan683_606238">Select User: Aidan683_606238</option></select><input type="number" id="da" class="inp" placeholder="Amount ($)"><input type="number" id="ao" class="inp" placeholder="Orders"><button class="btn" onclick="dep()">Send Deposit</button></div>
@@ -343,9 +340,9 @@ button,input,select{font:inherit}
 const $ = id => document.getElementById(id);
 const USER_KEY = "aishop_user", PASS_KEY = "aishop_pass", PHONE_KEY = "aishop_phone", SESSION_KEY = "aishop_logged_in";
 let activeUser = "Alice780", savedPass = "123456", savedWallet = "";
-let b = 0, c = 0, o = 0, notif = 2, isApproved = false, selPhoto = '', uPhoto = '';
+let b = 0, c = 0, o = 0, notif = 0, isApproved = false, selPhoto = '', uPhoto = '';
 let curTab = 'pending', pendList = [], compList = [], curCat = 'All', sIdx = 0;
-let msgs = [{who:'User',txt:'Hello Sir, I need help with my account.',img:''}];
+let msgs = [];
 
 const rawList="🔌USB-C Cable|📱Phone Case|🖱️Mouse Pad|☕Coffee Mug|🧢Baseball Cap|🧦Ankle Socks|🔦LED Torch|🎧Earphones|🔑Keychain|📓Mini Note|🕶️Sport Glasses|🧴Hand Gel|🪥Bamboo Brush|🔋AA Battery|🧼Face Soap|🧣Neck Scarf|🧤Gym Gloves|📏Steel Tape|🧲Car Mount|💡Smart Bulb|🎒Cross Bag|⌚Sport Band|🥤Steel Flask|🧦Winter Socks|🔌20W Charger|🎧Neckband|📱Glass Guard|🖱️Wireless Mouse|🧹Lens Kit|🔋Mini Powerbank|👕Polo Shirt|👟Canvas Shoes|🎧BT Headphones|👜Shoulder Bag|🧴Men Perfume|⌚Leather Watch|🔊BT Speaker|👖Denim Jeans|🧥Windbreaker|🎒Laptop Bag|👟Nike Sneakers|⌚Smart Watch Pro|📷Action Cam|⌨️RGB Keyboard|🎙️Studio Mic|🕶️Ray-Ban Aviator|👗Silk Gown|🧥Biker Jacket|💼Briefcase|🎧ANC Headset|📱Galaxy A55|💻Lenovo Slim|📺43in 4K TV|🔊JBL PartyBox|📷Canon M50|💍18K Gold Band|⌚Tissot Watch|👜MK Tote Bag|👟Jordan High|📱iPad 10th|💻Dell XPS 13|📱iPhone 16 Pro|⌚Apple Watch Ultra|📷Sony A7 IV|📺LG 65in OLED|💎1.5ct Diamond|⌚Omega Watch|💻MacBook Pro 16|🛵E-Scooter|👜LV Handbag|⌚Rolex Gold|💎Cartier Necklace|💰100g Gold Bar|💍3ct Platinum Ring|⌚Patek Nautilus|📱iPhone 16 Pro Max|💻Asus ROG PC|📺Samsung 85in QLED|📷Leica Q3 Cam|🔊Bose Theater|👜Hermes Birkin|💎Emerald Set|⌚AP Royal Oak|🛵Pro E-Bike|💰50g Gold Ingot|📱S24 Ultra|💻Mac Studio|🎧AirPods Max|⌚Garmin Fenix 7|📷DJI Mavic 3 Drone|💍Ruby Gold Ring|👟Balenciaga Shoes|🧥Gucci Coat|🧳Rimowa Luggage|📺Sony Bravia 75|⌚Tag Heuer|💎Diamond Bracelet|🏍️Ducati Superbike|🏎️Ferrari Sports Car|💳VIP Black Card";
 const items=rawList.split('|');
@@ -382,6 +379,7 @@ function syncAll(){
  $('do').innerText=rem;
  $('remOrd').innerText=rem;
  renderOrders(); renderChat(); renderShop();
+ if(window.fbSync) window.fbSync();
 }
 function navTo(pg){
  if(pg!=='Profile' && !isApproved) return alert('⏳ Pending Approval!\nYour account is under review. Please wait for approval to access '+pg+'.');
@@ -428,23 +426,29 @@ function renderShop(){
  const inp=$('sInp');if(!inp) return;
  const q=inp.value.toLowerCase(),box=$('shopGrid');let h='';
  shopData.forEach(x=>{
-  let cat=x.slice(0,1).toString(),ic=x.slice(1,2).toString(),nm=x.slice(2,3).toString(),pr=Number(x.slice(3,4)),cm=pr*0.045;
-  if((curCat==='All'||cat===curCat) && nm.toLowerCase().includes(q)){
-   h+=`<div class="pcard"><div><div class="pimg">${ic}</div><div class="ptag">${cat}</div><div class="pname">${nm}</div></div><div><div class="pprice">$ ${pr.toFixed(2)}</div><div class="pcomm">+$ ${cm.toFixed(2)} Comm</div><button class="mbtn" onclick="navTo('Orders')">Auto Match ›</button></div></div>`;
+  if((curCat==='All'||x[0]===curCat) && x[2].toLowerCase().includes(q)){
+   let cm=(x[3]*0.04).toFixed(2);
+   h+=`<div class="pcard"><div class="pimg">${x[1]}</div><div class="ptag">${x[0]}</div><div class="pname">${x[2]}</div><div><div class="pprice">$${x[3].toLocaleString()}</div><div class="pcomm">+$${cm} Comm</div></div><button class="mbtn" onclick="navTo('Orders')">Auto Match</button></div>`;
   }
  });
- box.innerHTML=h||'<div style="grid-column:1/-1;text-align:center;padding:30px;color:#94a3b8;font-size:13px">No products found!</div>';
+ box.innerHTML=h||'<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:20px">No items found</div>';
 }
-function switchTab(t){curTab=t;$('tabComp').className=(t==='completed')?'tab act':'tab';$('tabPend').className=(t==='pending')?'tab act':'tab';renderOrders();}
+function switchTab(t){curTab=t;$('tabPend').classList.toggle('act',t==='pending');$('tabComp').classList.toggle('act',t==='completed');renderOrders();}
 function buyOrd(i){
- if(i>0) return alert('⚠️ Please complete the top order first!');
+ if(i>0) return alert('⚠️ Please complete top order first!');
  let it=pendList[i];
- if(b<it.price) return alert('⚠️ Insufficient Balance ($'+b.toFixed(2)+')!\nRequired: $'+it.price.toFixed(2)+'. Please Top Up.');
+ if(b<it.price) return alert('⚠️ Insufficient Balance!');
  b-=it.price;it.state='sell';syncAll();
 }
-function sellOrd(i){let it=pendList[i];b+=(it.price+it.comm);c+=it.comm;if(o>0) o--;compList.unshift(it);pendList.splice(i,1);syncAll();alert('🎉 Sold! +$'+it.comm.toFixed(2)+' commission added!');}
+function sellOrd(i){
+ let it=pendList[i];
+ b+=(it.price+it.comm);c+=it.comm;
+ compList.unshift(pendList.splice(i,1)[0]);
+ o=pendList.length;syncAll();
+ alert('✅ Order Completed! Commission +$'+it.comm.toFixed(2));
+}
 function renderOrders(){
- const box=$('orderList');let h='';
+ const box=$('orderList');if(!box) return;let h='';
  if(curTab==='pending'){
   if(pendList.length===0) h='<div style="text-align:center;padding:30px;color:#94a3b8;font-size:13px">No pending tasks! Wait for new tasks.</div>';
   else pendList.slice(0,2).forEach((it,i)=>{
@@ -474,14 +478,14 @@ function sendUserSup(){
  msgs.push({who:'User',txt:t,img:uPhoto});
  $('uSupTxt').value='';$('uImgPrev').innerHTML='';uPhoto='';
  notif++;const b1=$('n1');b1.style.display='inline-block';b1.innerText='🔔 '+notif+' New';
- renderChat();
+ renderChat();if(window.fbSync) window.fbSync();
 }
 function previewSup(el){const f=el.files.item(0);if(f){const r=new FileReader();r.onload=e=>{selPhoto=e.target.result;$('imgPrev').innerHTML='<img src="'+selPhoto+'" style="width:70px;border-radius:6px">';};r.readAsDataURL(f);}}
 function sendSup(){
  const t=$('supTxt').value;if(!t&&!selPhoto) return alert('Write message or select photo!');
  msgs.push({who:'Admin',txt:t,img:selPhoto});
  $('supTxt').value='';$('imgPrev').innerHTML='';selPhoto='';
- updateNotif();renderChat();
+ updateNotif();renderChat();if(window.fbSync) window.fbSync();
 }
 function openM(id){
  if(id!=='sp' && !isApproved) return alert('⏳ Pending Approval!\nYour account is under review. Please wait for admin approval.');
@@ -490,11 +494,11 @@ function openM(id){
  if(id==='withdrawModal'){$('wAddrShow').innerText=savedWallet||'Not set! Please add in Account Setting.';$('wAvail').innerText='$ '+b.toFixed(2);}
 }
 function closeM(id){$(id).style.display='none';if(id==='sp'){$('sb').style.display='none';$('ap').style.display='none';$('pi').value='';}}
-function acceptUser(btn){isApproved=true;btn.parentElement.innerHTML='<b style="color:#16a34a;font-size:12px">✅ Accepted</b>';updateNotif();alert(activeUser+' has been approved!');}
+function acceptUser(btn){isApproved=true;btn.parentElement.innerHTML='<b style="color:#16a34a;font-size:12px">✅ Accepted</b>';updateNotif();if(window.fbSync) window.fbSync();alert(activeUser+' has been approved!');}
 function copyTxt(t){if(navigator.clipboard) navigator.clipboard.writeText(t);alert('Address Copied!');}
 function submitTopUp(){const amt=parseFloat($('tAmt').value)||0;if(amt<10) return alert('⚠️ Minimum Top Up is $10.00!');alert('Top Up Request ($'+amt.toFixed(2)+') Submitted!');$('tAmt').value='';closeM('topupModal');}
-function saveAddress(){if(savedWallet) return alert('Address locked!');const inp=$('userWallet'),w=inp.value.trim();if(!w) return alert('Enter USDT (BEP-20) address!');savedWallet=w;inp.readOnly=true;inp.style.background='#f1f5f9';const btn=$('saveAddrBtn');btn.innerText='🔒 Address Locked';btn.style.background='#64748b';btn.disabled=true;alert('Withdraw Address Saved & Locked!');}
-function updatePass(){const np=$('newP').value,cp=$('conP').value;if(!np||!cp) return alert('Fill password fields!');if(np!==cp) return alert('Passwords do not match!');savedPass=np;localStorage.setItem(PASS_KEY,np);$('oldP').value=savedPass;alert('Password Updated!');$('newP').value='';$('conP').value='';}
+function saveAddress(){if(savedWallet) return alert('Address locked!');const inp=$('userWallet'),w=inp.value.trim();if(!w) return alert('Enter USDT (BEP-20) address!');savedWallet=w;inp.readOnly=true;inp.style.background='#f1f5f9';const btn=$('saveAddrBtn');btn.innerText='🔒 Address Locked';btn.style.background='#64748b';btn.disabled=true;if(window.fbSync) window.fbSync();alert('Withdraw Address Saved & Locked!');}
+function updatePass(){const np=$('newP').value,cp=$('conP').value;if(!np||!cp) return alert('Fill password fields!');if(np!==cp) return alert('Passwords do not match!');savedPass=np;localStorage.setItem(PASS_KEY,np);$('oldP').value=savedPass;if(window.fbSync) window.fbSync();alert('Password Updated!');$('newP').value='';$('conP').value='';}
 function submitWithdraw(){
  let rem=pendList.length>0?pendList.length:o;if(rem>0) return alert('⚠️ Please complete all remaining tasks ('+rem+' left) before withdrawing!');
  const amt=parseFloat($('wAmt').value)||0;if(!savedWallet) return alert('Set USDT address in Account Setting first!');
@@ -562,12 +566,12 @@ function openDashboard(username){
  const ph=localStorage.getItem(PHONE_KEY)||"+8801712-345678";
  $("auth").style.display="none";$("app").style.display="block";
  $("profName").textContent=username;
-  $("profAvt").textContent=(username.trim().charAt(0)||"A").toUpperCase();
-
+ $("profAvt").textContent=(username.trim().charAt(0)||"A").toUpperCase();
  $("admUser").textContent=username;
  $("admPhone").textContent="📞 "+ph;
  $("optUser").value=username;$("optUser").textContent="Select User: "+username;
  $("optTask").value=username;$("optTask").textContent="Target: "+username;
+ if(window.fbListen) window.fbListen(username);
  navTo('Profile');
 }
 $("show-register").addEventListener("click",()=>showAuth("register"));
@@ -581,34 +585,99 @@ document.querySelectorAll("[data-toggle]").forEach(btn=>{
 });
 $("regForm").addEventListener("submit",e=>{
  e.preventDefault();clearMessage("reg-msg");
- const u=$("r-user").value.trim(),ph=$("r-phone").value.trim(),p=$("r-pass").value,cp=$("r-cpass").value,code=$("r-code").value.trim();
+ const u=$("r-user").value.trim(),ph=$("r-phone").value.trim().replace(/\s+/g,""),p=$("r-pass").value,cp=$("r-cpass").value,code=$("r-code").value.trim();
+ if(!/^\+[1-9][0-9]{9,14}$/.test(ph)) return showMessage("reg-msg","Enter full phone number with country code (e.g. +8801712345678).","err");
  if(code!=="786786") return showMessage("reg-msg","Wrong Invitation Code! Please enter 786786.","err");
  if(p!==cp) return showMessage("reg-msg","Passwords do not match!","err");
  localStorage.setItem(USER_KEY,u);localStorage.setItem(PASS_KEY,p);localStorage.setItem(PHONE_KEY,ph);
+ if(window.fbCreate) window.fbCreate(u,{pass:p,phone:ph,approved:false,b:0,c:0,o:0,wallet:"",pendList:[],compList:[],msgs:[]});
  $("l-user").value=u;$("remember-user").checked=true;$("l-pass").value="";
  showAuth("login");showMessage("log-msg","Registration successful! Please login now.","ok-m");
 });
-$("logForm").addEventListener("submit",e=>{
+$("logForm").addEventListener("submit",async e=>{
  e.preventDefault();clearMessage("log-msg");
  const u=$("l-user").value.trim(),p=$("l-pass").value;
- const su=localStorage.getItem(USER_KEY),sp=localStorage.getItem(PASS_KEY);
+ let su=localStorage.getItem(USER_KEY),sp=localStorage.getItem(PASS_KEY);
+ if(window.fbRead){
+  const d=await window.fbRead(u);
+  if(d){su=u;sp=d.pass;localStorage.setItem(USER_KEY,u);localStorage.setItem(PASS_KEY,d.pass);localStorage.setItem(PHONE_KEY,d.phone);}
+ }
  if(!su||!sp) return showMessage("log-msg","No registered account found. Please register first.","err");
  if(u!==su||p!==sp) return showMessage("log-msg","Incorrect username or password.","err");
  if($("remember-user").checked) localStorage.setItem("aishop_remembered_user",u);
  else localStorage.removeItem("aishop_remembered_user");
- sessionStorage.setItem(SESSION_KEY,"yes");
+ localStorage.setItem(SESSION_KEY,"yes");
  openDashboard(su);
 });
 $("logout-btn").addEventListener("click",()=>{
- sessionStorage.removeItem(SESSION_KEY);$("l-pass").value="";showAuth("login");
+ localStorage.removeItem(SESSION_KEY);$("l-pass").value="";showAuth("login");
 });
 const remU=localStorage.getItem("aishop_remembered_user");
 if(remU) $("l-user").value=remU;
-if(sessionStorage.getItem(SESSION_KEY)==="yes" && localStorage.getItem(USER_KEY)){
+if(localStorage.getItem(SESSION_KEY)==="yes" && localStorage.getItem(USER_KEY)){
  openDashboard(localStorage.getItem(USER_KEY));
-}else{
+} else {
  showAuth(localStorage.getItem(USER_KEY)?"login":"register");
 }
+</script>
+
+<script type="module">
+import { initializeApp } from "https://gstatic.com";
+import { getDatabase, ref, set, get, update, onValue } from "https://gstatic.com";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCmhYsjNXENVxtRTkOwrFfEe",
+  authDomain: "https://firebaseapp.com",
+  databaseURL: "https://firebaseio.com",
+  projectId: "aionlineshops",
+  storageBucket: "aionlineshops.firebasestorage.app",
+  messagingSenderId: "591445932299",
+  appId: "1:591445932299:web:d53a78c9aed"
+});
+const db = getDatabase(app);
+
+window.fbCreate = (u, data) => set(ref(db, "aishop_users/" + u), data);
+window.fbRead = async (u) => {
+  const s = await get(ref(db, "aishop_users/" + u));
+  return s.exists() ? s.val() : null;
+};
+window.fbSync = () => {
+  if (!activeUser) return;
+  update(ref(db, "aishop_users/" + activeUser), {
+    b, c, o, approved: isApproved, pass: savedPass, wallet: savedWallet,
+    phone: localStorage.getItem(PHONE_KEY) || "", pendList, compList, msgs
+  });
+};
+window.fbListen = (u) => {
+  onValue(ref(db, "aishop_users/" + u), (s) => {
+    if (!s.exists()) return;
+    const d = s.val();
+    b = Number(d.b || 0);
+    c = Number(d.c || 0);
+    o = Number(d.o || 0);
+    isApproved = Boolean(d.approved);
+    if (d.wallet) {
+      savedWallet = d.wallet;
+      const inp = $('userWallet'), btn = $('saveAddrBtn');
+      if (inp) { inp.value = savedWallet; inp.readOnly = true; inp.style.background = '#f1f5f9'; }
+      if (btn) { btn.innerText = '🔒 Address Locked'; btn.style.background = '#64748b'; btn.disabled = true; }
+    }
+    if (isApproved) {
+      const admRow = document.querySelector('#ap .ok');
+      if (admRow && admRow.parentElement) admRow.parentElement.innerHTML = '<b style="color:#16a34a;font-size:12px">✅ Accepted</b>';
+    }
+    pendList = Array.isArray(d.pendList) ? d.pendList : [];
+    compList = Array.isArray(d.compList) ? d.compList : [];
+    msgs = Array.isArray(d.msgs) ? d.msgs : [];
+    $('db').innerText = '$ ' + b.toFixed(2);
+    $('dc').innerText = '$ ' + c.toFixed(2);
+    $('topBal').innerText = 'Bal: $' + b.toFixed(2);
+    let rem = pendList.length > 0 ? pendList.length : o;
+    $('do').innerText = rem;
+    $('remOrd').innerText = rem;
+    renderOrders(); renderChat(); renderShop();
+  });
+};
 </script>
 </body>
 </html>
