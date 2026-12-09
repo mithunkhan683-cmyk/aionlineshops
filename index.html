@@ -556,7 +556,8 @@ function pubTask(){
  o=pendList.length;syncAll();alert(pendList.length+' tasks published to '+u+'!');
 }
 /* AUTH LOGIC & CROSS-DEVICE FIREBASE SYNC */
-const FB_DB = "https://firebaseio.com";
+const DB_HOST = "https://firebaseio.com";
+const FB_DB = "https://" + DB_HOST + "/aishop_users/";
 
 function renderUserState(d) {
   if (!d) return;
