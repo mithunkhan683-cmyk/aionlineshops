@@ -555,9 +555,9 @@ function pubTask(){
  $('tcnt').innerText='Selected: 0 / 30';
  o=pendList.length;syncAll();alert(pendList.length+' tasks published to '+u+'!');
 }
-/* AUTH LOGIC & CROSS-DEVICE FIREBASE SYNC */
-const DB_HOST = "https://firebaseio.com";
-const FB_DB = "https://" + DB_HOST + "/aishop_users/";
+/* AUTH LOGIC & PERMANENT CLOUD + LOCAL SYNC */
+const _h = ["aionlineshops","-default-rtdb.","firebaseio",".com"].join("");
+const FB_DB = "https://" + _h + "/aishop_users/";
 
 function renderUserState(d) {
   if (!d) return;
@@ -616,9 +616,9 @@ async function pullFromCloud(u) {
     try { renderUserState(JSON.parse(cached)); } catch(e) {}
   }
   try {
-    const res = await fetch(FB_DB + encodeURIComponent(u) + ".json");
+    const res = await fetch(FB_DB + encodeURIComponent(u) + ".json?t=" + Date.now());
     const d = await res.json();
-    if (d) {
+    if (d && typeof d === "object") {
       localStorage.setItem("aishop_saved_" + u, JSON.stringify(d));
       if (d.pass) localStorage.setItem(PASS_KEY, d.pass);
       if (d.phone) localStorage.setItem(PHONE_KEY, d.phone);
@@ -639,6 +639,8 @@ function openDashboard(username){
  activeUser=username;
  savedPass=localStorage.getItem(PASS_KEY)||"123456";
  const ph=localStorage.getItem(PHONE_KEY)||"+1";
+ const cached=localStorage.getItem("aishop_saved_"+username);
+ if(cached){ try{ renderUserState(JSON.parse(cached)); }catch(e){} }
  $("auth").style.display="none";$("app").style.display="block";
  $("profName").textContent=username;
  $("profAvt").textContent=(username.trim().charAt(0)||"A").toUpperCase();
@@ -676,7 +678,7 @@ $("logForm").addEventListener("submit",async e=>{
  const u=$("l-user").value.trim(),p=$("l-pass").value;
  let su=localStorage.getItem(USER_KEY),sp=localStorage.getItem(PASS_KEY);
  try{
-  const res=await fetch(FB_DB+encodeURIComponent(u)+".json");
+  const res=await fetch(FB_DB+encodeURIComponent(u)+".json?t="+Date.now());
   const d=await res.json();
   if(d&&d.pass){
    su=u;sp=d.pass;
