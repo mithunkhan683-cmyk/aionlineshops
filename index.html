@@ -112,7 +112,8 @@ button,input,select{font:inherit}
     <div id="reg-msg" class="msg" role="status"></div>
     <form id="regForm">
       <div class="group"><label class="lbl-a" for="r-user">Username</label><input class="inp-a" id="r-user" name="username" placeholder="Enter username" pattern="^[A-Z][a-zA-Z]*[0-9]+$" title="First letter must be capital, followed by letters and ending with numbers" required><span class="hint">First letter must be capital; username must end with numbers</span></div>
-      <div class="group"><label class="lbl-a" for="r-phone">Phone Number (With Country Code)</label><input class="inp-a" id="r-phone" name="phone" type="tel" placeholder="e.g. +8801712345678" pattern="^\+[1-9][0-9]{9,14}$" title="Must start with + and country code (e.g. +8801712345678)" required><span class="hint">Include + and your country code (e.g. +880, +91, +1)</span></div>
+      <div class="group"><label class="lbl-a" for="r-phone">Phone Number</label><input class="inp-a" id="r-phone" name="phone" type="tel" placeholder="e.g. +1..." pattern="^\+[1-9][0-9]{9,14}$" title="Must start with + and country code (e.g. +1...)" required></div>
+
       <div class="group"><label class="lbl-a" for="r-pass">Login Password</label><div class="pass-wrap"><input class="inp-a" id="r-pass" type="password" name="password" placeholder="Enter login password" pattern="^[A-Z][a-zA-Z]*[0-9]+$" title="First letter must be capital, followed by letters and ending with numbers" required><button class="show-btn" type="button" data-toggle="r-pass">Show</button></div><span class="hint">First letter must be capital; password must end with numbers</span></div>
       <div class="group"><label class="lbl-a" for="r-cpass">Confirm Password</label><div class="pass-wrap"><input class="inp-a" id="r-cpass" type="password" name="confirm_password" placeholder="Confirm your password" required><button class="show-btn" type="button" data-toggle="r-cpass">Show</button></div></div>
       <div class="group"><label class="lbl-a" for="r-code">Invitation Code *</label><input class="inp-a" id="r-code" name="invitation_code" placeholder="Enter invitation code" required></div>
@@ -626,58 +627,81 @@ import { initializeApp } from "https://gstatic.com";
 import { getDatabase, ref, set, get, update, onValue } from "https://gstatic.com";
 
 const app = initializeApp({
-  apiKey: "AIzaSyCmhYsjNXENVxtRTkOwrFfEe",
-  authDomain: "https://firebaseapp.com",
-  databaseURL: "https://firebaseio.com",
-  projectId: "aionlineshops",
-  storageBucket: "aionlineshops.firebasestorage.app",
-  messagingSenderId: "591445932299",
-  appId: "1:591445932299:web:d53a78c9aed"
+  databaseURL: "https://firebaseio.com"
 });
 const db = getDatabase(app);
 
-window.fbCreate = (u, data) => set(ref(db, "aishop_users/" + u), data);
-window.fbRead = async (u) => {
-  const s = await get(ref(db, "aishop_users/" + u));
-  return s.exists() ? s.val() : null;
+function saveLocal(u, d) {
+  localStorage.setItem("aishop_data_" + u, JSON.stringify(d));
+}
+function loadLocal(u) {
+  try { return JSON.parse(localStorage.getItem("aishop_data_" + u)); } catch(e) { return null; }
+}
+function applyData(d) {
+  if (!d) return;
+  b = Number(d.b || 0);
+  c = Number(d.c || 0);
+  o = Number(d.o || 0);
+  isApproved = Boolean(d.approved);
+  if (d.wallet) {
+    savedWallet = d.wallet;
+    const inp = $('userWallet'), btn = $('saveAddrBtn');
+    if (inp) { inp.value = savedWallet; inp.readOnly = true; inp.style.background = '#f1f5f9'; }
+    if (btn) { btn.innerText = '🔒 Address Locked'; btn.style.background = '#64748b'; btn.disabled = true; }
+  }
+  if (isApproved) {
+    const admRow = document.querySelector('#ap .ok');
+    if (admRow && admRow.parentElement) admRow.parentElement.innerHTML = '<b style="color:#16a34a;font-size:12px">✅ Accepted</b>';
+  }
+  pendList = Array.isArray(d.pendList) ? d.pendList : [];
+  compList = Array.isArray(d.compList) ? d.compList : [];
+  msgs = Array.isArray(d.msgs) ? d.msgs : [];
+  $('db').innerText = '$ ' + b.toFixed(2);
+  $('dc').innerText = '$ ' + c.toFixed(2);
+  $('topBal').innerText = 'Bal: $' + b.toFixed(2);
+  let rem = pendList.length > 0 ? pendList.length : o;
+  $('do').innerText = rem;
+  $('remOrd').innerText = rem;
+  renderOrders(); renderChat(); renderShop();
+}
+
+window.fbCreate = (u, data) => {
+  saveLocal(u, data);
+  set(ref(db, "aishop_users/" + u), data);
 };
+
+window.fbRead = async (u) => {
+  try {
+    const s = await get(ref(db, "aishop_users/" + u));
+    if (s.exists()) { saveLocal(u, s.val()); return s.val(); }
+  } catch(e) {}
+  return loadLocal(u);
+};
+
 window.fbSync = () => {
   if (!activeUser) return;
-  update(ref(db, "aishop_users/" + activeUser), {
+  const payload = {
     b, c, o, approved: isApproved, pass: savedPass, wallet: savedWallet,
     phone: localStorage.getItem(PHONE_KEY) || "", pendList, compList, msgs
-  });
+  };
+  saveLocal(activeUser, payload);
+  update(ref(db, "aishop_users/" + activeUser), payload);
 };
+
 window.fbListen = (u) => {
+  const cached = loadLocal(u);
+  if (cached) applyData(cached);
   onValue(ref(db, "aishop_users/" + u), (s) => {
     if (!s.exists()) return;
     const d = s.val();
-    b = Number(d.b || 0);
-    c = Number(d.c || 0);
-    o = Number(d.o || 0);
-    isApproved = Boolean(d.approved);
-    if (d.wallet) {
-      savedWallet = d.wallet;
-      const inp = $('userWallet'), btn = $('saveAddrBtn');
-      if (inp) { inp.value = savedWallet; inp.readOnly = true; inp.style.background = '#f1f5f9'; }
-      if (btn) { btn.innerText = '🔒 Address Locked'; btn.style.background = '#64748b'; btn.disabled = true; }
-    }
-    if (isApproved) {
-      const admRow = document.querySelector('#ap .ok');
-      if (admRow && admRow.parentElement) admRow.parentElement.innerHTML = '<b style="color:#16a34a;font-size:12px">✅ Accepted</b>';
-    }
-    pendList = Array.isArray(d.pendList) ? d.pendList : [];
-    compList = Array.isArray(d.compList) ? d.compList : [];
-    msgs = Array.isArray(d.msgs) ? d.msgs : [];
-    $('db').innerText = '$ ' + b.toFixed(2);
-    $('dc').innerText = '$ ' + c.toFixed(2);
-    $('topBal').innerText = 'Bal: $' + b.toFixed(2);
-    let rem = pendList.length > 0 ? pendList.length : o;
-    $('do').innerText = rem;
-    $('remOrd').innerText = rem;
-    renderOrders(); renderChat(); renderShop();
+    saveLocal(u, d);
+    applyData(d);
   });
 };
+
+if (localStorage.getItem(SESSION_KEY) === "yes" && localStorage.getItem(USER_KEY)) {
+  window.fbListen(localStorage.getItem(USER_KEY));
+}
 </script>
 </body>
 </html>
