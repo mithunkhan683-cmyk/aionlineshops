@@ -552,92 +552,10 @@ function pubTask(){
  $('tcnt').innerText='Selected: 0 / 30';
  o=pendList.length;syncAll();alert(pendList.length+' tasks published to '+u+'!');
 }
-/* AUTH LOGIC */
-function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className="msg "+type;}
-function clearMessage(id){const el=$(id);el.textContent="";el.className="msg";}
-function showAuth(which){
- $("auth").style.display="block";$("app").style.display="none";
- $("register-panel").hidden=which!=="register";$("login-panel").hidden=which!=="login";
- $("show-register").classList.toggle("active",which==="register");$("show-login").classList.toggle("active",which==="login");
- clearMessage("reg-msg");clearMessage("log-msg");
-}
-function openDashboard(username){
- activeUser=username;
- savedPass=localStorage.getItem(PASS_KEY)||"123456";
- const ph=localStorage.getItem(PHONE_KEY)||"+8801712-345678";
- $("auth").style.display="none";$("app").style.display="block";
- $("profName").textContent=username;
- $("profAvt").textContent=(username.trim().charAt(0)||"A").toUpperCase();
- $("admUser").textContent=username;
- $("admPhone").textContent="📞 "+ph;
- $("optUser").value=username;$("optUser").textContent="Select User: "+username;
- $("optTask").value=username;$("optTask").textContent="Target: "+username;
- if(window.fbListen) window.fbListen(username);
- navTo('Profile');
-}
-$("show-register").addEventListener("click",()=>showAuth("register"));
-$("show-login").addEventListener("click",()=>showAuth("login"));
-document.querySelectorAll("[data-toggle]").forEach(btn=>{
- btn.addEventListener("click",()=>{
-  const inp=$(btn.dataset.toggle);
-  inp.type=inp.type==="password"?"text":"password";
-  btn.textContent=inp.type==="password"?"Show":"Hide";
- });
-});
-$("regForm").addEventListener("submit",e=>{
- e.preventDefault();clearMessage("reg-msg");
- const u=$("r-user").value.trim(),ph=$("r-phone").value.trim().replace(/\s+/g,""),p=$("r-pass").value,cp=$("r-cpass").value,code=$("r-code").value.trim();
- if(!/^\+[1-9][0-9]{9,14}$/.test(ph)) return showMessage("reg-msg","Enter full phone number with country code (e.g. +8801712345678).","err");
- if(code!=="786786") return showMessage("reg-msg","Wrong Invitation Code! Please enter 786786.","err");
- if(p!==cp) return showMessage("reg-msg","Passwords do not match!","err");
- localStorage.setItem(USER_KEY,u);localStorage.setItem(PASS_KEY,p);localStorage.setItem(PHONE_KEY,ph);
- if(window.fbCreate) window.fbCreate(u,{pass:p,phone:ph,approved:false,b:0,c:0,o:0,wallet:"",pendList:[],compList:[],msgs:[]});
- $("l-user").value=u;$("remember-user").checked=true;$("l-pass").value="";
- showAuth("login");showMessage("log-msg","Registration successful! Please login now.","ok-m");
-});
-$("logForm").addEventListener("submit",async e=>{
- e.preventDefault();clearMessage("log-msg");
- const u=$("l-user").value.trim(),p=$("l-pass").value;
- let su=localStorage.getItem(USER_KEY),sp=localStorage.getItem(PASS_KEY);
- if(window.fbRead){
-  const d=await window.fbRead(u);
-  if(d){su=u;sp=d.pass;localStorage.setItem(USER_KEY,u);localStorage.setItem(PASS_KEY,d.pass);localStorage.setItem(PHONE_KEY,d.phone);}
- }
- if(!su||!sp) return showMessage("log-msg","No registered account found. Please register first.","err");
- if(u!==su||p!==sp) return showMessage("log-msg","Incorrect username or password.","err");
- if($("remember-user").checked) localStorage.setItem("aishop_remembered_user",u);
- else localStorage.removeItem("aishop_remembered_user");
- localStorage.setItem(SESSION_KEY,"yes");
- openDashboard(su);
-});
-$("logout-btn").addEventListener("click",()=>{
- localStorage.removeItem(SESSION_KEY);$("l-pass").value="";showAuth("login");
-});
-const remU=localStorage.getItem("aishop_remembered_user");
-if(remU) $("l-user").value=remU;
-if(localStorage.getItem(SESSION_KEY)==="yes" && localStorage.getItem(USER_KEY)){
- openDashboard(localStorage.getItem(USER_KEY));
-} else {
- showAuth(localStorage.getItem(USER_KEY)?"login":"register");
-}
-</script>
+/* AUTH LOGIC & PERMANENT FIREBASE SYNC */
+const FB_URL = "https://firebaseio.com";
 
-<script type="module">
-import { initializeApp } from "https://gstatic.com";
-import { getDatabase, ref, set, get, update, onValue } from "https://gstatic.com";
-
-const app = initializeApp({
-  databaseURL: "https://firebaseio.com"
-});
-const db = getDatabase(app);
-
-function saveLocal(u, d) {
-  localStorage.setItem("aishop_data_" + u, JSON.stringify(d));
-}
-function loadLocal(u) {
-  try { return JSON.parse(localStorage.getItem("aishop_data_" + u)); } catch(e) { return null; }
-}
-function applyData(d) {
+function applyUserData(d) {
   if (!d) return;
   b = Number(d.b || 0);
   c = Number(d.c || 0);
@@ -665,42 +583,104 @@ function applyData(d) {
   renderOrders(); renderChat(); renderShop();
 }
 
-window.fbCreate = (u, data) => {
-  saveLocal(u, data);
-  set(ref(db, "aishop_users/" + u), data);
-};
-
-window.fbRead = async (u) => {
-  try {
-    const s = await get(ref(db, "aishop_users/" + u));
-    if (s.exists()) { saveLocal(u, s.val()); return s.val(); }
-  } catch(e) {}
-  return loadLocal(u);
-};
-
-window.fbSync = () => {
+window.fbSync = function() {
   if (!activeUser) return;
   const payload = {
     b, c, o, approved: isApproved, pass: savedPass, wallet: savedWallet,
     phone: localStorage.getItem(PHONE_KEY) || "", pendList, compList, msgs
   };
-  saveLocal(activeUser, payload);
-  update(ref(db, "aishop_users/" + activeUser), payload);
+  localStorage.setItem("aishop_cache_" + activeUser, JSON.stringify(payload));
+  fetch(FB_URL + encodeURIComponent(activeUser) + ".json", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
 };
 
-window.fbListen = (u) => {
-  const cached = loadLocal(u);
-  if (cached) applyData(cached);
-  onValue(ref(db, "aishop_users/" + u), (s) => {
-    if (!s.exists()) return;
-    const d = s.val();
-    saveLocal(u, d);
-    applyData(d);
-  });
-};
+async function loadUserFromServer(u) {
+  const local = localStorage.getItem("aishop_cache_" + u);
+  if (local) {
+    try { applyUserData(JSON.parse(local)); } catch(e) {}
+  }
+  try {
+    const res = await fetch(FB_URL + encodeURIComponent(u) + ".json");
+    const data = await res.json();
+    if (data) {
+      localStorage.setItem("aishop_cache_" + u, JSON.stringify(data));
+      applyUserData(data);
+    }
+  } catch(e) {}
+}
 
-if (localStorage.getItem(SESSION_KEY) === "yes" && localStorage.getItem(USER_KEY)) {
-  window.fbListen(localStorage.getItem(USER_KEY));
+function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className="msg "+type;}
+function clearMessage(id){const el=$(id);el.textContent="";el.className="msg";}
+function showAuth(which){
+ $("auth").style.display="block";$("app").style.display="none";
+ $("register-panel").hidden=which!=="register";$("login-panel").hidden=which!=="login";
+ $("show-register").classList.toggle("active",which==="register");$("show-login").classList.toggle("active",which==="login");
+ clearMessage("reg-msg");clearMessage("log-msg");
+}
+function openDashboard(username){
+ activeUser=username;
+ savedPass=localStorage.getItem(PASS_KEY)||"123456";
+ const ph=localStorage.getItem(PHONE_KEY)||"+1";
+ $("auth").style.display="none";$("app").style.display="block";
+ $("profName").textContent=username;
+ $("profAvt").textContent=(username.trim().charAt(0)||"A").toUpperCase();
+ $("admUser").textContent=username;
+ $("admPhone").textContent="📞 "+ph;
+ $("optUser").value=username;$("optUser").textContent="Select User: "+username;
+ $("optTask").value=username;$("optTask").textContent="Target: "+username;
+ navTo('Profile');
+ loadUserFromServer(username);
+}
+$("show-register").addEventListener("click",()=>showAuth("register"));
+$("show-login").addEventListener("click",()=>showAuth("login"));
+document.querySelectorAll("[data-toggle]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  const inp=$(btn.dataset.toggle);
+  inp.type=inp.type==="password"?"text":"password";
+  btn.textContent=inp.type==="password"?"Show":"Hide";
+ });
+});
+$("regForm").addEventListener("submit",async e=>{
+ e.preventDefault();clearMessage("reg-msg");
+ const u=$("r-user").value.trim(),ph=$("r-phone").value.trim().replace(/\s+/g,""),p=$("r-pass").value,cp=$("r-cpass").value,code=$("r-code").value.trim();
+ if(!/^\+[1-9][0-9]{9,14}$/.test(ph)) return showMessage("reg-msg","Enter full phone number with country code (e.g. +1...)","err");
+ if(code!=="786786") return showMessage("reg-msg","Wrong Invitation Code! Please enter 786786.","err");
+ if(p!==cp) return showMessage("reg-msg","Passwords do not match!","err");
+ localStorage.setItem(USER_KEY,u);localStorage.setItem(PASS_KEY,p);localStorage.setItem(PHONE_KEY,ph);
+ const initData={pass:p,phone:ph,approved:false,b:0,c:0,o:0,wallet:"",pendList:[],compList:[],msgs:[]};
+ localStorage.setItem("aishop_cache_"+u,JSON.stringify(initData));
+ await fetch(FB_URL+encodeURIComponent(u)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(initData)}).catch(()=>{});
+ $("l-user").value=u;$("remember-user").checked=true;$("l-pass").value="";
+ showAuth("login");showMessage("log-msg","Registration successful! Please login now.","ok-m");
+});
+$("logForm").addEventListener("submit",async e=>{
+ e.preventDefault();clearMessage("log-msg");
+ const u=$("l-user").value.trim(),p=$("l-pass").value;
+ let su=localStorage.getItem(USER_KEY),sp=localStorage.getItem(PASS_KEY);
+ try{
+  const res=await fetch(FB_URL+encodeURIComponent(u)+".json");
+  const d=await res.json();
+  if(d&&d.pass){su=u;sp=d.pass;localStorage.setItem(USER_KEY,u);localStorage.setItem(PASS_KEY,d.pass);localStorage.setItem(PHONE_KEY,d.phone||"");}
+ }catch(err){}
+ if(!su||!sp) return showMessage("log-msg","No registered account found. Please register first.","err");
+ if(u!==su||p!==sp) return showMessage("log-msg","Incorrect username or password.","err");
+ if($("remember-user").checked) localStorage.setItem("aishop_remembered_user",u);
+ else localStorage.removeItem("aishop_remembered_user");
+ localStorage.setItem(SESSION_KEY,"yes");
+ openDashboard(su);
+});
+$("logout-btn").addEventListener("click",()=>{
+ localStorage.removeItem(SESSION_KEY);$("l-pass").value="";showAuth("login");
+});
+const remU=localStorage.getItem("aishop_remembered_user");
+if(remU) $("l-user").value=remU;
+if(localStorage.getItem(SESSION_KEY)==="yes" && localStorage.getItem(USER_KEY)){
+ openDashboard(localStorage.getItem(USER_KEY));
+}else{
+ showAuth(localStorage.getItem(USER_KEY)?"login":"register");
 }
 </script>
 </body>
