@@ -552,65 +552,51 @@ function pubTask(){
  $('tcnt').innerText='Selected: 0 / 30';
  o=pendList.length;syncAll();alert(pendList.length+' tasks published to '+u+'!');
 }
-/* AUTH LOGIC & PERMANENT FIREBASE SYNC */
-const FB_URL = "https://firebaseio.com";
-
-function applyUserData(d) {
-  if (!d) return;
-  b = Number(d.b || 0);
-  c = Number(d.c || 0);
-  o = Number(d.o || 0);
-  isApproved = Boolean(d.approved);
-  if (d.wallet) {
-    savedWallet = d.wallet;
-    const inp = $('userWallet'), btn = $('saveAddrBtn');
-    if (inp) { inp.value = savedWallet; inp.readOnly = true; inp.style.background = '#f1f5f9'; }
-    if (btn) { btn.innerText = '🔒 Address Locked'; btn.style.background = '#64748b'; btn.disabled = true; }
-  }
-  if (isApproved) {
-    const admRow = document.querySelector('#ap .ok');
-    if (admRow && admRow.parentElement) admRow.parentElement.innerHTML = '<b style="color:#16a34a;font-size:12px">✅ Accepted</b>';
-  }
-  pendList = Array.isArray(d.pendList) ? d.pendList : [];
-  compList = Array.isArray(d.compList) ? d.compList : [];
-  msgs = Array.isArray(d.msgs) ? d.msgs : [];
-  $('db').innerText = '$ ' + b.toFixed(2);
-  $('dc').innerText = '$ ' + c.toFixed(2);
-  $('topBal').innerText = 'Bal: $' + b.toFixed(2);
-  let rem = pendList.length > 0 ? pendList.length : o;
-  $('do').innerText = rem;
-  $('remOrd').innerText = rem;
-  renderOrders(); renderChat(); renderShop();
-}
-
-window.fbSync = function() {
+/* AUTH LOGIC & PERMANENT LOCAL STORAGE */
+function savePermanent() {
   if (!activeUser) return;
-  const payload = {
-    b, c, o, approved: isApproved, pass: savedPass, wallet: savedWallet,
-    phone: localStorage.getItem(PHONE_KEY) || "", pendList, compList, msgs
+  const data = {
+    b: b,
+    c: c,
+    o: o,
+    approved: isApproved,
+    pass: savedPass,
+    wallet: savedWallet,
+    phone: localStorage.getItem(PHONE_KEY) || "",
+    pendList: pendList,
+    compList: compList,
+    msgs: msgs
   };
-  localStorage.setItem("aishop_cache_" + activeUser, JSON.stringify(payload));
-  fetch(FB_URL + encodeURIComponent(activeUser) + ".json", {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  }).catch(() => {});
-};
-
-async function loadUserFromServer(u) {
-  const local = localStorage.getItem("aishop_cache_" + u);
-  if (local) {
-    try { applyUserData(JSON.parse(local)); } catch(e) {}
-  }
-  try {
-    const res = await fetch(FB_URL + encodeURIComponent(u) + ".json");
-    const data = await res.json();
-    if (data) {
-      localStorage.setItem("aishop_cache_" + u, JSON.stringify(data));
-      applyUserData(data);
-    }
-  } catch(e) {}
+  localStorage.setItem("aishop_saved_" + activeUser, JSON.stringify(data));
 }
+
+function loadPermanent(u) {
+  const raw = localStorage.getItem("aishop_saved_" + u);
+  if (!raw) return;
+  try {
+    const d = JSON.parse(raw);
+    b = Number(d.b || 0);
+    c = Number(d.c || 0);
+    o = Number(d.o || 0);
+    isApproved = Boolean(d.approved);
+    if (d.pass) savedPass = d.pass;
+    if (d.wallet) {
+      savedWallet = d.wallet;
+      const inp = $('userWallet'), btn = $('saveAddrBtn');
+      if (inp) { inp.value = savedWallet; inp.readOnly = true; inp.style.background = '#f1f5f9'; }
+      if (btn) { btn.innerText = '🔒 Address Locked'; btn.style.background = '#64748b'; btn.disabled = true; }
+    }
+    if (isApproved) {
+      const admRow = document.querySelector('#ap .ok');
+      if (admRow && admRow.parentElement) admRow.parentElement.innerHTML = '<b style="color:#16a34a;font-size:12px">✅ Accepted</b>';
+    }
+    pendList = Array.isArray(d.pendList) ? d.pendList : [];
+    compList = Array.isArray(d.compList) ? d.compList : [];
+    msgs = Array.isArray(d.msgs) ? d.msgs : [];
+  } catch (e) {}
+}
+
+window.fbSync = savePermanent;
 
 function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className="msg "+type;}
 function clearMessage(id){const el=$(id);el.textContent="";el.className="msg";}
@@ -624,6 +610,7 @@ function openDashboard(username){
  activeUser=username;
  savedPass=localStorage.getItem(PASS_KEY)||"123456";
  const ph=localStorage.getItem(PHONE_KEY)||"+1";
+ loadPermanent(username);
  $("auth").style.display="none";$("app").style.display="block";
  $("profName").textContent=username;
  $("profAvt").textContent=(username.trim().charAt(0)||"A").toUpperCase();
@@ -632,7 +619,7 @@ function openDashboard(username){
  $("optUser").value=username;$("optUser").textContent="Select User: "+username;
  $("optTask").value=username;$("optTask").textContent="Target: "+username;
  navTo('Profile');
- loadUserFromServer(username);
+ syncAll();
 }
 $("show-register").addEventListener("click",()=>showAuth("register"));
 $("show-login").addEventListener("click",()=>showAuth("login"));
@@ -643,28 +630,20 @@ document.querySelectorAll("[data-toggle]").forEach(btn=>{
   btn.textContent=inp.type==="password"?"Show":"Hide";
  });
 });
-$("regForm").addEventListener("submit",async e=>{
+$("regForm").addEventListener("submit",e=>{
  e.preventDefault();clearMessage("reg-msg");
  const u=$("r-user").value.trim(),ph=$("r-phone").value.trim().replace(/\s+/g,""),p=$("r-pass").value,cp=$("r-cpass").value,code=$("r-code").value.trim();
  if(!/^\+[1-9][0-9]{9,14}$/.test(ph)) return showMessage("reg-msg","Enter full phone number with country code (e.g. +1...)","err");
  if(code!=="786786") return showMessage("reg-msg","Wrong Invitation Code! Please enter 786786.","err");
  if(p!==cp) return showMessage("reg-msg","Passwords do not match!","err");
  localStorage.setItem(USER_KEY,u);localStorage.setItem(PASS_KEY,p);localStorage.setItem(PHONE_KEY,ph);
- const initData={pass:p,phone:ph,approved:false,b:0,c:0,o:0,wallet:"",pendList:[],compList:[],msgs:[]};
- localStorage.setItem("aishop_cache_"+u,JSON.stringify(initData));
- await fetch(FB_URL+encodeURIComponent(u)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(initData)}).catch(()=>{});
  $("l-user").value=u;$("remember-user").checked=true;$("l-pass").value="";
  showAuth("login");showMessage("log-msg","Registration successful! Please login now.","ok-m");
 });
-$("logForm").addEventListener("submit",async e=>{
+$("logForm").addEventListener("submit",e=>{
  e.preventDefault();clearMessage("log-msg");
  const u=$("l-user").value.trim(),p=$("l-pass").value;
- let su=localStorage.getItem(USER_KEY),sp=localStorage.getItem(PASS_KEY);
- try{
-  const res=await fetch(FB_URL+encodeURIComponent(u)+".json");
-  const d=await res.json();
-  if(d&&d.pass){su=u;sp=d.pass;localStorage.setItem(USER_KEY,u);localStorage.setItem(PASS_KEY,d.pass);localStorage.setItem(PHONE_KEY,d.phone||"");}
- }catch(err){}
+ const su=localStorage.getItem(USER_KEY),sp=localStorage.getItem(PASS_KEY);
  if(!su||!sp) return showMessage("log-msg","No registered account found. Please register first.","err");
  if(u!==su||p!==sp) return showMessage("log-msg","Incorrect username or password.","err");
  if($("remember-user").checked) localStorage.setItem("aishop_remembered_user",u);
