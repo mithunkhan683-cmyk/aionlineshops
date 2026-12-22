@@ -96,17 +96,18 @@ button,input,select{font:inherit}
 .nav{position:fixed;bottom:0;width:100%;max-width:420px;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;padding:10px 0;font-size:11px;z-index:10}
 .nitem{display:flex;flex-direction:column;align-items:center;gap:3px;color:#94a3b8;cursor:pointer}
 .nitem.act{color:#0f172a;font-weight:700}
+.prev-wrap{position:relative;display:inline-block;margin-top:8px}
+.prev-wrap img{width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;display:block}
+.rm-img{position:absolute;top:-7px;right:-7px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:14px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,0.25)}
 </style>
 </head>
 <body>
-<!-- REGISTER & LOGIN SECTION -->
 <section class="auth" id="auth">
   <div class="brand">🛍️ AI Shop</div>
   <div class="auth-tabs">
     <button type="button" id="show-register" class="active">Register</button>
     <button type="button" id="show-login">Login</button>
   </div>
-
   <section id="register-panel">
     <div class="auth-title"><h1>Create Account</h1><p>Join us and start your trading journey</p></div>
     <div id="reg-msg" class="msg" role="status"></div>
@@ -119,7 +120,6 @@ button,input,select{font:inherit}
       <button class="main-btn" type="submit">Register</button>
     </form>
   </section>
-
   <section id="login-panel" hidden>
     <div class="auth-title"><h1>Welcome Back</h1><p>Login to continue your trading journey</p></div>
     <div id="log-msg" class="msg" role="status"></div>
@@ -131,10 +131,7 @@ button,input,select{font:inherit}
     </form>
   </section>
 </section>
-
-<!-- MAIN APP SECTION -->
 <div class="app" id="app">
- <!-- 1. HOME PAGE -->
  <div id="pgHome" style="display:none">
   <div class="hdr">
    <div><div style="font-size:11px;color:#4f46e5;font-weight:700">Welcome to</div><div style="font-size:19px;font-weight:800;color:#0f172a">🛍️ AI Shop</div></div>
@@ -193,7 +190,6 @@ button,input,select{font:inherit}
    </div>
    <div class="dots"><div class="dot act"></div><div class="dot"></div><div class="dot"></div></div>
   </div>
-
   <div class="marq">
    <marquee scrollamount="4">📢 Welcome to AI Shop! Complete 30 daily smart orders to unlock instant USDT (BEP-20) withdrawal. 24/7 AI Auto-Match System Active!</marquee>
   </div>
@@ -226,7 +222,6 @@ button,input,select{font:inherit}
   </div>
  </div>
 
- <!-- 2. ORDERS PAGE -->
  <div id="pgOrders" style="display:none">
   <div class="hdr"><span>🛍️ AI Shop</span><span class="bpill" id="topBal">Bal: $0.00</span></div>
   <div class="banner"><h3 style="font-size:17px">Auto Match Order</h3><p style="font-size:13px;color:#475569;margin-top:4px">Commission: 4.0% per order</p></div>
@@ -238,7 +233,6 @@ button,input,select{font:inherit}
   <div id="orderList"></div>
  </div>
 
- <!-- 3. SHOP PAGE -->
  <div id="pgShop" style="display:none">
   <div class="hdr"><span>🛒 AI Shop Store</span><span style="font-size:11px;background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:20px">100 Luxury Items</span></div>
   <div class="sbox"><input type="text" id="sInp" class="sinp" placeholder="🔍 Search cosmetics, gold, electronics..." onkeyup="renderShop()"></div>
@@ -253,22 +247,19 @@ button,input,select{font:inherit}
   <div class="pgrid" id="shopGrid"></div>
  </div>
 
- <!-- 4. SUPPORT PAGE -->
  <div id="pgSupport" style="display:none">
   <div class="hdr"><span>💬 Customer Support</span><span style="font-size:12px;color:#16a34a;font-weight:700">● Online</span></div>
   <div class="cd">
    <div style="font-size:12px;color:#64748b;margin-bottom:8px">Need help with Deposit, Withdraw, or Orders? Send us a message or screenshot below:</div>
    <div id="userChatBox" style="background:#fff;padding:12px;border-radius:10px;border:1px solid #e2e8f0;min-height:180px;max-height:300px;overflow-y:auto;font-size:12.5px"></div>
    <div style="display:flex;gap:6px;align-items:center;margin-top:10px">
-    <label style="background:#e2e8f0;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:16px">📷<input type="file" accept="image/*" style="display:none" onchange="prevUImg(this)"></label>
+    <label style="background:#e2e8f0;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:16px">📷<input type="file" id="uSupFile" accept="image/*" style="display:none" onchange="prevUImg(this)"></label>
     <input type="text" id="uSupTxt" class="inp" placeholder="Type your message..." style="margin:0">
    </div>
-   <div id="uImgPrev" style="margin-top:6px"></div>
+   <div id="uImgPrev"></div>
    <button class="btn" style="margin-top:8px" onclick="sendUserSup()">Send Message</button>
   </div>
  </div>
-
- <!-- 5. PROFILE PAGE -->
  <div id="pgProfile">
   <div class="hdr"><span>🛍️ AI Shop</span><button class="lout" id="logout-btn">Logout ↗</button></div>
   <div class="prof"><div class="avt" id="profAvt">A</div><div><div style="font-size:18px;font-weight:700" id="profName">Alice780</div><div style="font-size:13px;color:#64748b;margin-top:4px">AI Shop Member</div></div></div>
@@ -284,17 +275,16 @@ button,input,select{font:inherit}
   <div class="menu" onclick="openM('sp')"><span>Settings</span><span style="color:#94a3b8;font-size:18px">›</span></div>
  </div>
 
- <!-- BOTTOM NAVIGATION -->
  <div class="nav">
   <div class="nitem" id="navHome" onclick="navTo('Home')"><span>🏠</span><span>Home</span></div>
   <div class="nitem" id="navOrd" onclick="navTo('Orders')"><span>☑️</span><span>Orders</span></div>
   <div class="nitem" id="navShop" onclick="navTo('Shop')"><span>🛒</span><span>Shop</span></div>
-  <div class="nitem" id="navSup" onclick="navTo('Support')"><span>💬</span><span>Support</span></div>
+    <div class="nitem" id="navSup" onclick="navTo('Support')" style="position:relative"><span>💬</span><span>Support</span><span id="supBadge" style="display:none;position:absolute;top:2px;right:12px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px">0</span></div>
+
   <div class="nitem act" id="navProf" onclick="navTo('Profile')"><span>👤</span><span>Profile</span></div>
  </div>
 </div>
 
-<!-- INFO POPUP MODAL -->
 <div class="pop" id="infoPop" onclick="if(event.target===this) closePop()">
  <div class="pbox">
   <div style="display:flex;justify-content:space-between;align-items:center">
@@ -306,27 +296,23 @@ button,input,select{font:inherit}
  </div>
 </div>
 
-<!-- TOP UP MODAL -->
 <div class="ov" id="topupModal">
  <div class="hdr" style="justify-content:flex-start;gap:12px"><span onclick="closeM('topupModal')" style="cursor:pointer">←</span><span>Top Up (USDT)</span></div>
  <div class="cd"><div style="font-size:12px;color:#64748b">Network</div><div style="font-size:15px;font-weight:700;color:#16a34a;margin-top:2px">USDT (BEP-20)</div><div style="font-size:12px;color:#64748b;margin-top:12px">Deposit Address</div><div class="addr">0xcea1df0cb1a1f16c8dcc505cfa801eaf1bf32fe8</div><button class="btn" style="background:#e2e8f0;color:#0f172a" onclick="copyTxt('0xcea1df0cb1a1f16c8dcc505cfa801eaf1bf32fe8')">📋 Copy Address</button></div>
  <div class="cd"><b style="font-size:14px">Submit Deposit Amount</b><input type="number" id="tAmt" class="inp" placeholder="Enter Amount (Min $10)"><button class="btn" onclick="submitTopUp()">Submit Top Up</button></div>
 </div>
 
-<!-- WITHDRAW MODAL -->
 <div class="ov" id="withdrawModal">
  <div class="hdr" style="justify-content:flex-start;gap:12px"><span onclick="closeM('withdrawModal')" style="cursor:pointer">←</span><span>Withdraw (USDT)</span></div>
  <div class="cd"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px"><span style="color:#64748b">Available Balance:</span><b id="wAvail" style="color:#16a34a">$ 0.00</b></div><div style="font-size:12px;color:#64748b">Your Saved BEP-20 Address</div><div class="addr" id="wAddrShow">Not set!</div><b style="font-size:14px">Withdraw Amount (Min $10)</b><input type="number" id="wAmt" class="inp" placeholder="Enter Amount (Min $10)"><button class="btn" onclick="submitWithdraw()">Submit Withdraw</button></div>
 </div>
 
-<!-- ACCOUNT SETTING MODAL -->
 <div class="ov" id="accSetModal">
  <div class="hdr" style="justify-content:flex-start;gap:12px"><span onclick="closeM('accSetModal')" style="cursor:pointer">←</span><span>Account Setting</span></div>
  <div class="cd"><b style="font-size:14px">🔒 Change Password</b><input type="text" id="oldP" class="inp" readonly style="background:#f1f5f9;font-weight:600"><input type="password" id="newP" class="inp" placeholder="New Password"><input type="password" id="conP" class="inp" placeholder="Confirm Password"><button class="btn" onclick="updatePass()">Update</button></div>
  <div class="cd"><b style="font-size:14px">💳 Withdraw Address (USDT BEP-20)</b><p style="font-size:11px;color:#ef4444;margin-top:6px">⚠️ Note: Withdraw address can only be set once and cannot be changed later.</p><input type="text" id="userWallet" class="inp" placeholder="Enter USDT (BEP-20) address..."><button class="btn" id="saveAddrBtn" onclick="saveAddress()">Save Address</button></div>
 </div>
 
-<!-- SETTINGS & ADMIN PANEL -->
 <div class="ov" id="sp">
  <div class="hdr" style="justify-content:flex-start;gap:12px"><span onclick="closeM('sp')" style="cursor:pointer">←</span><span>Settings</span></div>
  <div class="menu" onclick="showBox()"><span>AI Password</span><span>›</span></div>
@@ -334,14 +320,31 @@ button,input,select{font:inherit}
  <div id="ap" style="display:none">
   <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0"><b style="color:#16a34a;font-size:15px">🔓 Admin Panel</b><span class="badge" id="n1">🔔 0 New</span></div>
   <div class="cd"><h4>💸 Withdraw Requests (USDT BEP-20)</h4><div id="wReqList"><div style="font-size:12px;color:#94a3b8;margin-top:6px">No pending withdraw requests.</div></div></div>
-  <div class="cd"><h4>✅ User Access (All Users)</h4><div id="allUsersList"><div style="font-size:12px;color:#94a3b8">Loading users...</div></div></div>
+  <div class="cd">
+   <h4>✅ User Access (All Users)</h4>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+    <select id="userAccessSel" class="inp" style="margin:0;flex:1" onchange="updateUserAccessBtn()"></select>
+    <div id="userAccessAction" style="flex-shrink:0"></div>
+   </div>
+  </div>
   <div class="cd"><h4>💰 Demo Deposit</h4><select id="du" class="inp"></select><input type="number" id="da" class="inp" placeholder="Amount ($)"><input type="number" id="ao" class="inp" placeholder="Orders"><button class="btn" onclick="dep()">Send Deposit</button></div>
   <div class="cd"><div style="display:flex;justify-content:space-between;align-items:center"><h4>📦 Share Task (100 Items)</h4><b id="tcnt" style="font-size:11px;color:#4f46e5">Selected: 0 / 30</b></div><select id="tu" class="inp"></select><div class="tlist" id="taskList"></div><button class="btn" onclick="pubTask()">Publish Selected Tasks</button></div>
-  <div class="cd"><h4>💬 Support</h4><div id="chatBox" style="background:#fff;padding:10px;border-radius:8px;border:1px solid #eee;margin:8px 0;font-size:12px"></div><div style="display:flex;gap:6px;align-items:center"><label style="background:#e2e8f0;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px">📷<input type="file" id="supImg" accept="image/*" style="display:none" onchange="previewSup(this)"></label><input type="text" id="supTxt" class="inp" placeholder="Write reply..." style="margin:0"></div><div id="imgPrev" style="margin-top:6px"></div><button class="btn" style="margin-top:8px" onclick="sendSup()">Send Reply</button></div>
+  <div class="cd">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <h4>💬 Support Inbox</h4>
+    <button type="button" class="cp" onclick="loadAdminData()" style="padding:4px 8px">🔄 Refresh</button>
+   </div>
+   <select id="supUserSelect" class="inp" onchange="renderAdminChat()" style="font-weight:600;border-color:#4f46e5"></select>
+   <div id="chatBox" style="background:#fff;padding:10px;border-radius:8px;border:1px solid #cbd5e1;min-height:160px;max-height:280px;overflow-y:auto;margin:8px 0;font-size:12px"></div>
+   <div style="display:flex;gap:6px;align-items:center">
+    <label style="background:#e2e8f0;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px">📷<input type="file" id="supImg" accept="image/*" style="display:none" onchange="previewSup(this)"></label>
+    <input type="text" id="supTxt" class="inp" placeholder="Write reply to selected user..." style="margin:0">
+   </div>
+   <div id="imgPrev"></div>
+   <button class="btn" style="margin-top:8px" onclick="sendSup()">Send Reply</button>
+  </div>
  </div>
 </div>
-
-
 <script>
 const DB_HOST = ["https:/", "aionlineshops-default-rtdb", "firebaseio.com"].join("/");
 const $ = id => document.getElementById(id);
@@ -349,7 +352,7 @@ const USER_KEY = "aishop_user", PASS_KEY = "aishop_pass", PHONE_KEY = "aishop_ph
 let activeUser = "", savedPass = "123456", savedWallet = "";
 let b = 0, c = 0, o = 0, notif = 0, isApproved = false, selPhoto = '', uPhoto = '';
 let curTab = 'pending', pendList = [], compList = [], curCat = 'All', sIdx = 0;
-let msgs = [], allUsersData = {}, allWithdrawsData = {};
+let msgs = [], allUsersData = {}, allWithdrawsData = {}, selectedSupUser = '';
 
 const rawList="🔌USB-C Cable|📱Phone Case|🖱️Mouse Pad|☕Coffee Mug|🧢Baseball Cap|🧦Ankle Socks|🔦LED Torch|🎧Earphones|🔑Keychain|📓Mini Note|🕶️Sport Glasses|🧴Hand Gel|🪥Bamboo Brush|🔋AA Battery|🧼Face Soap|🧣Neck Scarf|🧤Gym Gloves|📏Steel Tape|🧲Car Mount|💡Smart Bulb|🎒Cross Bag|⌚Sport Band|🥤Steel Flask|🧦Winter Socks|🔌20W Charger|🎧Neckband|📱Glass Guard|🖱️Wireless Mouse|🧹Lens Kit|🔋Mini Powerbank|👕Polo Shirt|👟Canvas Shoes|🎧BT Headphones|👜Shoulder Bag|🧴Men Perfume|⌚Leather Watch|🔊BT Speaker|👖Denim Jeans|🧥Windbreaker|🎒Laptop Bag|👟Nike Sneakers|⌚Smart Watch Pro|📷Action Cam|⌨️RGB Keyboard|🎙️Studio Mic|🕶️Ray-Ban Aviator|👗Silk Gown|🧥Biker Jacket|💼Briefcase|🎧ANC Headset|📱Galaxy A55|💻Lenovo Slim|📺43in 4K TV|🔊JBL PartyBox|📷Canon M50|💍18K Gold Band|⌚Tissot Watch|👜MK Tote Bag|👟Jordan High|📱iPad 10th|💻Dell XPS 13|📱iPhone 16 Pro|⌚Apple Watch Ultra|📷Sony A7 IV|📺LG 65in OLED|💎1.5ct Diamond|⌚Omega Watch|💻MacBook Pro 16|🛵E-Scooter|👜LV Handbag|⌚Rolex Gold|💎Cartier Necklace|💰100g Gold Bar|💍3ct Platinum Ring|⌚Patek Nautilus|📱iPhone 16 Pro Max|💻Asus ROG PC|📺Samsung 85in QLED|📷Leica Q3 Cam|🔊Bose Theater|👜Hermes Birkin|💎Emerald Set|⌚AP Royal Oak|🛵Pro E-Bike|💰50g Gold Ingot|📱S24 Ultra|💻Mac Studio|🎧AirPods Max|⌚Garmin Fenix 7|📷DJI Mavic 3 Drone|💍Ruby Gold Ring|👟Balenciaga Shoes|🧥Gucci Coat|🧳Rimowa Luggage|📺Sony Bravia 75|⌚Tag Heuer|💎Diamond Bracelet|🏍️Ducati Superbike|🏎️Ferrari Sports Car|💳VIP Black Card";
 const items=rawList.split('|');
@@ -378,7 +381,6 @@ const shopData=[
  ['Variety','⌚','Tag Heuer Carrera Chronograph',6400],['Variety','🎹','Roland FP-90X Digital Piano',2199],['Variety','☕','La Marzocco Linea Micra',3900],['Variety','🏎️','Ferrari VIP Track Experience',18000],['Variety','💳','AI Shop Diamond VIP Pass',5000]
 ];
 const REAL_DB = "https:" + "//aionlineshops-default-rtdb." + "firebaseio.com";
-
 async function dbGet(path) {
   try {
     const r = await fetch(REAL_DB + "/" + path + ".json");
@@ -406,12 +408,32 @@ async function dbPatch(path, data) {
 
 function rnd(min,max){return (Math.random()*(max-min)+min).toFixed(2);}
 
+let lockSyncUntil = 0;
+
 function fbSync(){
  if(!activeUser) return;
+ lockSyncUntil = Date.now() + 5000;
  dbPatch("aishop_users/" + activeUser, {
   b: Number(b), c: Number(c), o: Number(o), approved: isApproved,
   pass: savedPass, wallet: savedWallet, pendList, compList, msgs
  });
+}
+
+function updateSupBadge(){
+ const badge = $('supBadge');
+ if(!badge) return;
+ const seenCount = Number(localStorage.getItem('seen_msgs_' + activeUser) || 0);
+ const adminMsgs = msgs.filter(m => m.who === 'Admin').length;
+ const unread = Math.max(0, adminMsgs - seenCount);
+ if(unread > 0 && $('pgSupport').style.display !== 'block'){
+  badge.style.display = 'inline-block';
+  badge.innerText = unread;
+ } else {
+  badge.style.display = 'none';
+  if($('pgSupport').style.display === 'block'){
+   localStorage.setItem('seen_msgs_' + activeUser, adminMsgs);
+  }
+ }
 }
 
 function applyUI(){
@@ -421,12 +443,16 @@ function applyUI(){
  let rem=pendList.length>0?pendList.length:o;
  $('do').innerText=rem;
  $('remOrd').innerText=rem;
- if(savedWallet){
   const inp=$('userWallet'), btn=$('saveAddrBtn');
+ if(savedWallet){
   if(inp){inp.value=savedWallet; inp.readOnly=true; inp.style.background='#f1f5f9';}
   if(btn){btn.innerText='🔒 Address Locked'; btn.style.background='#64748b'; btn.disabled=true;}
+ } else {
+  if(inp){inp.value=''; inp.readOnly=false; inp.style.background='#fff';}
+  if(btn){btn.innerText='Save Address'; btn.style.background='#111'; btn.disabled=false;}
  }
- renderOrders(); renderChat(); renderShop();
+
+ renderOrders(); renderUserChat(); renderShop(); updateSupBadge();
 }
 
 function syncAll(){ applyUI(); fbSync(); }
@@ -438,10 +464,15 @@ function navTo(pg){
  if(pg==='Home'){$('pgHome').style.display='block';$('navHome').className='nitem act';}
  else if(pg==='Orders'){$('pgOrders').style.display='block';$('navOrd').className='nitem act';}
  else if(pg==='Shop'){$('pgShop').style.display='block';$('navShop').className='nitem act';}
- else if(pg==='Support'){$('pgSupport').style.display='block';$('navSup').className='nitem act';}
+ else if(pg==='Support'){
+  $('pgSupport').style.display='block';$('navSup').className='nitem act';
+  const adminMsgs = msgs.filter(m => m.who === 'Admin').length;
+  localStorage.setItem('seen_msgs_' + activeUser, adminMsgs);
+ }
  else{$('pgProfile').style.display='block';$('navProf').className='nitem act';}
  applyUI();
 }
+
 setInterval(()=>{
  const slides=document.querySelectorAll('.hslide'),dots=document.querySelectorAll('.dot');
  if(!slides.length) return;
@@ -502,22 +533,105 @@ function renderOrders(){
  }
  box.innerHTML=h;
 }
-
-function renderChat(){
- let h='';
- msgs.forEach(m=>{
-  let col=m.who==='Admin'?'#16a34a':'#0f172a',nm=m.who==='Admin'?'Support Team':activeUser;
-  h+=`<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed #e2e8f0;color:${col}"><b>${nm}:</b> ${m.txt}`;
-  if(m.img) h+=`<br><img src="${m.img}" onclick="window.open(this.src)" style="width:110px;border-radius:6px;margin-top:4px;border:1px solid #cbd5e1;cursor:pointer">`;
-  h+='</div>';
+function formatChatHtml(msgArray, customerName){
+ if(!Array.isArray(msgArray) || msgArray.length === 0){
+  return '<div style="color:#94a3b8;text-align:center;padding:25px 0">No messages yet.</div>';
+ }
+ let sorted = [...msgArray].sort((a,b) => (a.ts || 0) - (b.ts || 0));
+ let h = '';
+ sorted.forEach(m => {
+  let isAdm = m.who === 'Admin';
+  let col = isAdm ? '#16a34a' : '#0f172a';
+  let nm = isAdm ? 'Support Team' : customerName;
+  let timeStr = m.time ? `<span style="font-size:10px;color:#94a3b8;float:right">${m.time}</span>` : '';
+  h += `<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed #e2e8f0;color:${col}"><b>${nm}:</b> ${timeStr}<div style="margin-top:2px;word-break:break-word">${m.txt || ''}</div>`;
+  if(m.img) h += `<img src="${m.img}" onclick="window.open(this.src)" style="width:110px;border-radius:6px;margin-top:5px;border:1px solid #cbd5e1;cursor:pointer;display:block">`;
+  h += '</div>';
  });
- $('userChatBox').innerHTML=h;$('chatBox').innerHTML=h;
+ return h;
 }
 
-function prevUImg(el){const f=el.files.item(0);if(f){const r=new FileReader();r.onload=e=>{uPhoto=e.target.result;$('uImgPrev').innerHTML='<img src="'+uPhoto+'" style="width:70px;border-radius:6px">';};r.readAsDataURL(f);}}
-function sendUserSup(){const t=$('uSupTxt').value;if(!t&&!uPhoto) return alert('Write message or select photo!');msgs.push({who:'User',txt:t,img:uPhoto});$('uSupTxt').value='';$('uImgPrev').innerHTML='';uPhoto='';notif++;const b1=$('n1');b1.style.display='inline-block';b1.innerText='🔔 '+notif+' New';syncAll();}
-function previewSup(el){const f=el.files.item(0);if(f){const r=new FileReader();r.onload=e=>{selPhoto=e.target.result;$('imgPrev').innerHTML='<img src="'+selPhoto+'" style="width:70px;border-radius:6px">';};r.readAsDataURL(f);}}
-function sendSup(){const t=$('supTxt').value;if(!t&&!selPhoto) return alert('Write message or select photo!');msgs.push({who:'Admin',txt:t,img:selPhoto});$('supTxt').value='';$('imgPrev').innerHTML='';selPhoto='';updateNotif();syncAll();}
+function renderUserChat(){
+ const box = $('userChatBox');
+ if(!box) return;
+ box.innerHTML = formatChatHtml(msgs, activeUser);
+ box.scrollTop = box.scrollHeight;
+}
+
+function renderAdminChat(){
+ const sel = $('supUserSelect');
+ const box = $('chatBox');
+ if(!sel || !box) return;
+ selectedSupUser = sel.value;
+ if(!selectedSupUser || !allUsersData[selectedSupUser]){
+  box.innerHTML = '<div style="color:#94a3b8;text-align:center;padding:20px">Select a customer from the dropdown above.</div>';
+  return;
+ }
+ const uMsgs = Array.isArray(allUsersData[selectedSupUser].msgs) ? allUsersData[selectedSupUser].msgs : [];
+ box.innerHTML = formatChatHtml(uMsgs, selectedSupUser);
+ box.scrollTop = box.scrollHeight;
+}
+
+function prevUImg(el){
+ const f = el.files.item(0);
+ if(f){
+  const r = new FileReader();
+  r.onload = e => {
+   uPhoto = e.target.result;
+   $('uImgPrev').innerHTML = `<div class="prev-wrap"><img src="${uPhoto}"><button type="button" class="rm-img" onclick="clearUImg()">×</button></div>`;
+  };
+  r.readAsDataURL(f);
+ }
+}
+function clearUImg(){
+ uPhoto = '';
+ $('uImgPrev').innerHTML = '';
+ if($('uSupFile')) $('uSupFile').value = '';
+}
+
+function sendUserSup(){
+ const t = $('uSupTxt').value.trim();
+ if(!t && !uPhoto) return alert('Write message or select photo!');
+ const now = new Date();
+ const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+ msgs.push({who:'User', txt:t, img:uPhoto, ts: Date.now(), time: timeStr});
+ $('uSupTxt').value = '';
+ clearUImg();
+ syncAll();
+}
+
+function previewSup(el){
+ const f = el.files.item(0);
+ if(f){
+  const r = new FileReader();
+  r.onload = e => {
+   selPhoto = e.target.result;
+   $('imgPrev').innerHTML = `<div class="prev-wrap"><img src="${selPhoto}"><button type="button" class="rm-img" onclick="clearAdmImg()">×</button></div>`;
+  };
+  r.readAsDataURL(f);
+ }
+}
+function clearAdmImg(){
+ selPhoto = '';
+ $('imgPrev').innerHTML = '';
+ if($('supImg')) $('supImg').value = '';
+}
+
+async function sendSup(){
+ const targetU = $('supUserSelect') ? $('supUserSelect').value : '';
+ if(!targetU || !allUsersData[targetU]) return alert('Please select a customer first!');
+ const t = $('supTxt').value.trim();
+ if(!t && !selPhoto) return alert('Write message or select photo!');
+ const now = new Date();
+ const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+ let uMsgs = Array.isArray(allUsersData[targetU].msgs) ? [...allUsersData[targetU].msgs] : [];
+ uMsgs.push({who:'Admin', txt:t, img:selPhoto, ts: Date.now(), time: timeStr});
+ $('supTxt').value = '';
+ clearAdmImg();
+ await dbPatch("aishop_users/" + targetU, { msgs: uMsgs });
+ if(targetU === activeUser) msgs = uMsgs;
+ await loadAdminData();
+}
 
 function openM(id){
  if(id!=='sp' && !isApproved) return alert('⏳ Pending Approval!\nYour account is under review. Please wait for admin approval.');
@@ -526,6 +640,17 @@ function openM(id){
  if(id==='withdrawModal'){$('wAddrShow').innerText=savedWallet||'Not set! Please add in Account Setting.';$('wAvail').innerText='$ '+Number(b).toFixed(2);}
 }
 function closeM(id){$(id).style.display='none';if(id==='sp'){$('sb').style.display='none';$('ap').style.display='none';$('pi').value='';}}
+
+function updateUserAccessBtn(){
+ const uSel = $('userAccessSel'), actBox = $('userAccessAction');
+ if(!uSel || !actBox) return;
+ const u = uSel.value, udata = allUsersData[u];
+ if(!udata){ actBox.innerHTML = ''; return; }
+ actBox.innerHTML = udata.approved 
+  ? '<b style="color:#16a34a;font-size:12px">✅ Accepted</b>' 
+  : `<button class="ok" style="padding:10px 14px;font-size:12px" onclick="acceptSpecificUser('${u}')">Accept</button>`;
+}
+
 async function acceptSpecificUser(targetU){
  await dbPatch("aishop_users/" + targetU, { approved: true });
  alert(targetU + ' has been approved!');
@@ -541,11 +666,15 @@ async function submitWithdraw(){
  let rem=pendList.length>0?pendList.length:o;if(rem>0) return alert('⚠️ Please complete all remaining tasks ('+rem+' left) before withdrawing!');
  const amt=parseFloat($('wAmt').value)||0;if(!savedWallet) return alert('Set USDT address in Account Setting first!');
  if(amt<10) return alert('⚠️ Minimum Withdraw is $10.00!');if(amt>b) return alert('⚠️ Insufficient Balance! Available: $'+b.toFixed(2));
- b-=amt;
+ lockSyncUntil = Date.now() + 8000;
+ b = Number((b - amt).toFixed(2));
+ applyUI();
+ await dbPatch("aishop_users/" + activeUser, { b: Number(b) });
  const wId = 'W' + Date.now();
  await dbSet('aishop_withdraws/' + wId, { id: wId, user: activeUser, amount: amt, wallet: savedWallet, status: 'pending' });
- syncAll();alert('Withdraw Request ($'+amt.toFixed(2)+') Submitted!');$('wAmt').value='';closeM('withdrawModal');
+ alert('Withdraw Request ($'+amt.toFixed(2)+') Submitted!');$('wAmt').value='';closeM('withdrawModal');
 }
+
 
 async function handleW(wId, status, u, amt){
  await dbPatch('aishop_withdraws/' + wId, { status });
@@ -557,7 +686,7 @@ async function handleW(wId, status, u, amt){
 }
 
 function showBox(){$('sb').style.display='block';$('pi').value=''}
-function verify(){const p=$('pi');if(p.value==='Khubaib786'){p.value='';$('sb').style.display='none';$('ap').style.display='block';buildTasks();renderChat();loadAdminData();}else{p.value='';alert('Wrong Password!');}}
+function verify(){const p=$('pi');if(p.value==='Khubaib786'){p.value='';$('sb').style.display='none';$('ap').style.display='block';buildTasks();loadAdminData();}else{p.value='';alert('Wrong Password!');}}
 
 function buildTasks(){
  const box=$('taskList');if(box.innerHTML!=='') return;let html='';
@@ -582,6 +711,7 @@ function buildTasks(){
 
 function countT(el){const ch=document.querySelectorAll('.tchk:checked');if(ch.length>30){el.checked=false;return alert('Max 30 tasks!');}$('tcnt').innerText='Selected: '+ch.length+' / 30';}
 function updateNotif(){notif=Math.max(0,notif-1);const b1=$('n1');if(notif>0) b1.innerText='🔔 '+notif+' New';else b1.style.display='none';}
+
 async function dep(){
  const u=$('du').value,amt=parseFloat($('da').value)||0,ord=parseInt($('ao').value)||0;
  if(!u || !allUsersData[u]) return alert('Select a valid user!');
@@ -614,7 +744,6 @@ async function pubTask(){
  alert(newTasks.length+' tasks published to '+u+'!');
  loadAdminData();
 }
-
 function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className="msg "+type;}
 function clearMessage(id){const el=$(id);el.textContent="";el.className="msg";}
 function showAuth(which){
@@ -625,7 +754,8 @@ function showAuth(which){
 }
 
 async function loadUserData(){
- if(!activeUser) return;
+ if(!activeUser || Date.now() < lockSyncUntil) return;
+
  const d = await dbGet("aishop_users/" + activeUser);
  if(!d) return;
  b = Number(d.b || 0); c = Number(d.c || 0); o = Number(d.o || 0);
@@ -640,17 +770,47 @@ async function loadAdminData(){
  const users = await dbGet("aishop_users");
  if(users){
   allUsersData = users;
-  const admBox = $('allUsersList');
-  if(admBox){
-   let uHtml = '';
-   Object.entries(allUsersData).forEach(([uname, udata]) => {
-    const btn = udata.approved ? '<b style="color:#16a34a;font-size:12px">✅ Accepted</b>' : `<button class="ok" onclick="acceptSpecificUser('${uname}')">Accept</button>`;
-    uHtml += `<div class="row"><div><b>${uname}</b> ($${Number(udata.b||0).toFixed(2)})<br><small style="color:#475569;font-size:11px">📞 ${udata.phone||'N/A'}</small></div>${btn}</div>`;
-   });
-   admBox.innerHTML = uHtml || '<div style="font-size:12px;color:#94a3b8">No users yet.</div>';
+  const uSel = $('userAccessSel');
+  if(uSel){
+   const prevU = uSel.value;
+   uSel.innerHTML = Object.entries(allUsersData).map(([uname, udata]) => {
+    const st = udata.approved ? '✅ Accepted' : '⏳ Pending';
+    return `<option value="${uname}">${uname} (${st}) - ${udata.phone||'N/A'}</option>`;
+   }).join('');
+   if(prevU && allUsersData[prevU]) uSel.value = prevU;
+   updateUserAccessBtn();
   }
-  if($('du')) $('du').innerHTML = Object.entries(allUsersData).map(([uname, udata]) => `<option value="${uname}">Select User: ${uname} ($${Number(udata.b||0).toFixed(2)})</option>`).join('');
-  if($('tu')) $('tu').innerHTML = Object.keys(allUsersData).map(uname => `<option value="${uname}">Target: ${uname}</option>`).join('') + `<option value="All Users">Target: All Users</option>`;
+  if($('du')){
+   const pDu = $('du').value;
+   $('du').innerHTML = Object.entries(allUsersData).map(([uname, udata]) => `<option value="${uname}">Select User: ${uname} ($${Number(udata.b||0).toFixed(2)})</option>`).join('');
+   if(pDu && allUsersData[pDu]) $('du').value = pDu;
+  }
+  if($('tu')){
+   const pTu = $('tu').value;
+   $('tu').innerHTML = Object.keys(allUsersData).map(uname => `<option value="${uname}">Target: ${uname}</option>`).join('') + `<option value="All Users">Target: All Users</option>`;
+   if(pTu && (pTu==='All Users' || allUsersData[pTu])) $('tu').value = pTu;
+  }
+  const supSel = $('supUserSelect');
+  if(supSel){
+   const prevSelected = supSel.value || selectedSupUser;
+   const sortedUsers = Object.entries(allUsersData).sort((a, b) => {
+    const aMsgs = Array.isArray(a[1].msgs) ? a[1].msgs : [];
+    const bMsgs = Array.isArray(b[1].msgs) ? b[1].msgs : [];
+    const aLast = aMsgs.length ? (aMsgs[aMsgs.length - 1].ts || 0) : 0;
+    const bLast = bMsgs.length ? (bMsgs[bMsgs.length - 1].ts || 0) : 0;
+    return bLast - aLast;
+   });
+   supSel.innerHTML = sortedUsers.map(([uname, udata]) => {
+    const mCount = Array.isArray(udata.msgs) ? udata.msgs.length : 0;
+    return `<option value="${uname}">👤 ${uname} (${mCount} messages)</option>`;
+   }).join('');
+   if(prevSelected && allUsersData[prevSelected]){
+    supSel.value = prevSelected;
+   } else if(sortedUsers.length > 0){
+    supSel.value = sortedUsers[0][0];
+   }
+   renderAdminChat();
+  }
  }
  const wData = await dbGet("aishop_withdraws");
  const box = $('wReqList');
