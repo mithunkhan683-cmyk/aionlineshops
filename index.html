@@ -99,6 +99,14 @@ button,input,select{font:inherit}
 .prev-wrap{position:relative;display:inline-block;margin-top:8px}
 .prev-wrap img{width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;display:block}
 .rm-img{position:absolute;top:-7px;right:-7px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:14px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,0.25)}
+.rcpt{background:#0f172a;color:#f8fafc;border-radius:14px;padding:16px;margin-top:10px;border:1px solid #1e293b}
+.rcpt-top{text-align:center;padding-bottom:14px;border-bottom:1px solid #1e293b}
+.rcpt-amt{font-size:24px;font-weight:800;letter-spacing:0.5px}
+.rcpt-st{color:#10b981;font-size:13px;font-weight:700;margin-top:4px;display:inline-flex;align-items:center;gap:5px}
+.rcpt-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:11px;font-size:12px}
+.rcpt-lbl{color:#94a3b8;flex-shrink:0}
+.rcpt-val{color:#f8fafc;font-weight:600;text-align:right;word-break:break-all}
+
 </style>
 </head>
 <body>
@@ -300,12 +308,28 @@ button,input,select{font:inherit}
  <div class="hdr" style="justify-content:flex-start;gap:12px"><span onclick="closeM('topupModal')" style="cursor:pointer">←</span><span>Top Up (USDT)</span></div>
  <div class="cd"><div style="font-size:12px;color:#64748b">Network</div><div style="font-size:15px;font-weight:700;color:#16a34a;margin-top:2px">USDT (BEP-20)</div><div style="font-size:12px;color:#64748b;margin-top:12px">Deposit Address</div><div class="addr">0xcea1df0cb1a1f16c8dcc505cfa801eaf1bf32fe8</div><button class="btn" style="background:#e2e8f0;color:#0f172a" onclick="copyTxt('0xcea1df0cb1a1f16c8dcc505cfa801eaf1bf32fe8')">📋 Copy Address</button></div>
  <div class="cd"><b style="font-size:14px">Submit Deposit Amount</b><input type="number" id="tAmt" class="inp" placeholder="Enter Amount (Min $10)"><button class="btn" onclick="submitTopUp()">Submit Top Up</button></div>
+ <div class="cd">
+  <div onclick="toggleDetails('topupHistList','tArr')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+   <b style="font-size:14px">📜 Top Up Details</b>
+   <span id="tArr" style="font-size:16px;font-weight:700;color:#64748b">›</span>
+  </div>
+  <div id="topupHistList" style="display:none;margin-top:10px"><div style="font-size:12px;color:#94a3b8">No completed top up yet.</div></div>
+ </div>
 </div>
 
 <div class="ov" id="withdrawModal">
  <div class="hdr" style="justify-content:flex-start;gap:12px"><span onclick="closeM('withdrawModal')" style="cursor:pointer">←</span><span>Withdraw (USDT)</span></div>
  <div class="cd"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px"><span style="color:#64748b">Available Balance:</span><b id="wAvail" style="color:#16a34a">$ 0.00</b></div><div style="font-size:12px;color:#64748b">Your Saved BEP-20 Address</div><div class="addr" id="wAddrShow">Not set!</div><b style="font-size:14px">Withdraw Amount (Min $10)</b><input type="number" id="wAmt" class="inp" placeholder="Enter Amount (Min $10)"><button class="btn" onclick="submitWithdraw()">Submit Withdraw</button></div>
+ <div class="cd">
+  <div onclick="toggleDetails('withdrawHistList','wArr')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+   <b style="font-size:14px">📜 Withdraw Details</b>
+   <span id="wArr" style="font-size:16px;font-weight:700;color:#64748b">›</span>
+  </div>
+  <div id="withdrawHistList" style="display:none;margin-top:10px"><div style="font-size:12px;color:#94a3b8">No completed withdraw yet.</div></div>
+ </div>
 </div>
+
+
 
 <div class="ov" id="accSetModal">
  <div class="hdr" style="justify-content:flex-start;gap:12px"><span onclick="closeM('accSetModal')" style="cursor:pointer">←</span><span>Account Setting</span></div>
@@ -320,6 +344,8 @@ button,input,select{font:inherit}
  <div id="ap" style="display:none">
   <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0"><b style="color:#16a34a;font-size:15px">🔓 Admin Panel</b><span class="badge" id="n1">🔔 0 New</span></div>
   <div class="cd"><h4>💸 Withdraw Requests (USDT BEP-20)</h4><div id="wReqList"><div style="font-size:12px;color:#94a3b8;margin-top:6px">No pending withdraw requests.</div></div></div>
+    <div class="cd"><h4>💰 Top Up Requests (USDT BEP-20)</h4><div id="tReqList"><div style="font-size:12px;color:#94a3b8;margin-top:6px">No pending top up requests.</div></div></div>
+
   <div class="cd">
    <h4>✅ User Access (All Users)</h4>
    <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
@@ -633,12 +659,102 @@ async function sendSup(){
  await loadAdminData();
 }
 
+function makeTxid(){
+ const chars = '0123456789abcdef';
+ let h = '0x';
+ for(let i=0; i<64; i++) h += chars[Math.floor(Math.random()*16)];
+ return h;
+}
+
+function getExactDate(){
+ const d = new Date();
+ const pad = n => String(n).padStart(2,'0');
+ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function buildReceiptCard(sign, amt, addr, txid, dateStr){
+ return `<div class="rcpt">
+  <div class="rcpt-top">
+   <div class="rcpt-amt">${sign}${Number(amt).toFixed(2)} USDT</div>
+   <div class="rcpt-st">✔ Completed</div>
+  </div>
+  <div class="rcpt-row"><span class="rcpt-lbl">Network</span><span class="rcpt-val">BSC (BEP-20)</span></div>
+  <div class="rcpt-row"><span class="rcpt-lbl">Address</span><span class="rcpt-val">${addr} <span onclick="copyTxt('${addr}')" style="cursor:pointer;color:#facc15">📋</span></span></div>
+  <div class="rcpt-row"><span class="rcpt-lbl">Txid</span><span class="rcpt-val" style="text-decoration:underline">${txid} <span onclick="copyTxt('${txid}')" style="cursor:pointer;color:#facc15">📋</span></span></div>
+  <div class="rcpt-row"><span class="rcpt-lbl">Amount</span><span class="rcpt-val">${Number(amt).toFixed(2)} USDT</span></div>
+  <div class="rcpt-row"><span class="rcpt-lbl">Date</span><span class="rcpt-val">${dateStr}</span></div>
+ </div>`;
+}
+
+async function renderTopupHistory(){
+ const box = $('topupHistList');
+ if(!box || !activeUser) return;
+ box.innerHTML = '<div style="font-size:12px;color:#64748b">Loading...</div>';
+ const d = await dbGet("aishop_users/" + activeUser);
+ const hist = (d && Array.isArray(d.topupHistory)) ? d.topupHistory : [];
+ if(!hist.length){
+  box.innerHTML = '<div style="font-size:12px;color:#94a3b8">No completed top up yet.</div>';
+  return;
+ }
+ box.innerHTML = hist.map(it => buildReceiptCard('+', it.amount, '0xcea1df0cb1a1f16c8dcc505cfa801eaf1bf32fe8', it.txid, it.date)).join('');
+}
+
+function toggleDetails(boxId, arrId){
+ const box = $(boxId), arr = $(arrId);
+ if(!box) return;
+ const isHidden = box.style.display === 'none';
+ box.style.display = isHidden ? 'block' : 'none';
+ if(arr) arr.innerText = isHidden ? '⌄' : '›';
+ if(isHidden){
+  if(boxId === 'topupHistList') renderTopupHistory();
+  if(boxId === 'withdrawHistList') renderWithdrawHistory();
+ }
+}
+
+async function renderWithdrawHistory(){
+ const box = $('withdrawHistList');
+ if(!box || !activeUser) return;
+ box.innerHTML = '<div style="font-size:12px;color:#64748b">Loading...</div>';
+ const wData = await dbGet("aishop_withdraws");
+ let myApproved = [];
+ if(wData){
+  Object.values(wData).forEach(w => {
+   if(w.user === activeUser && w.status === 'approved') myApproved.push(w);
+  });
+ }
+ myApproved.reverse();
+ if(!myApproved.length){
+  box.innerHTML = '<div style="font-size:12px;color:#94a3b8">No completed withdraw yet.</div>';
+  return;
+ }
+ box.innerHTML = myApproved.map(w => {
+  let dStr = w.approvedDate || w.date || '';
+  if(!dStr && w.id){
+   const d = new Date(Number(String(w.id).replace('W','')));
+   const pad = n => String(n).padStart(2,'0');
+   if(!isNaN(d.getTime())) dStr = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+  return buildReceiptCard('-', w.amount, w.wallet, w.txid || makeTxid(), dStr);
+ }).join('');
+}
+
 function openM(id){
  if(id!=='sp' && !isApproved) return alert('⏳ Pending Approval!\nYour account is under review. Please wait for admin approval.');
  $(id).style.display='block';
  if(id==='accSetModal') $('oldP').value=savedPass;
- if(id==='withdrawModal'){$('wAddrShow').innerText=savedWallet||'Not set! Please add in Account Setting.';$('wAvail').innerText='$ '+Number(b).toFixed(2);}
+ if(id==='topupModal'){
+  if($('topupHistList')) $('topupHistList').style.display='none';
+  if($('tArr')) $('tArr').innerText='›';
+ }
+ if(id==='withdrawModal'){
+  $('wAddrShow').innerText=savedWallet||'Not set! Please add in Account Setting.';
+  $('wAvail').innerText='$ '+Number(b).toFixed(2);
+  if($('withdrawHistList')) $('withdrawHistList').style.display='none';
+  if($('wArr')) $('wArr').innerText='›';
+ }
 }
+
+
 function closeM(id){$(id).style.display='none';if(id==='sp'){$('sb').style.display='none';$('ap').style.display='none';$('pi').value='';}}
 
 function updateUserAccessBtn(){
@@ -646,9 +762,10 @@ function updateUserAccessBtn(){
  if(!uSel || !actBox) return;
  const u = uSel.value, udata = allUsersData[u];
  if(!udata){ actBox.innerHTML = ''; return; }
- actBox.innerHTML = udata.approved 
-  ? '<b style="color:#16a34a;font-size:12px">✅ Accepted</b>' 
-  : `<button class="ok" style="padding:10px 14px;font-size:12px" onclick="acceptSpecificUser('${u}')">Accept</button>`;
+ const statusPart = udata.approved 
+  ? '<b style="color:#16a34a;font-size:11.5px">✅ Accepted</b>' 
+  : `<button class="ok" style="padding:8px 10px;font-size:11.5px" onclick="acceptSpecificUser('${u}')">Accept</button>`;
+ actBox.innerHTML = `<div style="display:flex;align-items:center;gap:5px">${statusPart}<button class="no" style="padding:8px 10px;font-size:11.5px;margin:0" onclick="deleteSpecificUser('${u}')">🗑️ Delete</button></div>`;
 }
 
 async function acceptSpecificUser(targetU){
@@ -657,8 +774,41 @@ async function acceptSpecificUser(targetU){
  loadAdminData();
 }
 
+async function deleteSpecificUser(targetU){
+ if(!confirm('⚠️ Are you sure you want to permanently delete ' + targetU + '?\nThey will have to register again.')) return;
+ await fetch(REAL_DB + "/aishop_users/" + targetU + ".json", { method: "DELETE" });
+ delete allUsersData[targetU];
+ alert('🗑️ User ' + targetU + ' has been deleted!');
+ loadAdminData();
+}
+
+
 function copyTxt(t){if(navigator.clipboard) navigator.clipboard.writeText(t);alert('Address Copied!');}
-function submitTopUp(){const amt=parseFloat($('tAmt').value)||0;if(amt<10) return alert('⚠️ Minimum Top Up is $10.00!');alert('Top Up Request ($'+amt.toFixed(2)+') Submitted!');$('tAmt').value='';closeM('topupModal');}
+async function submitTopUp(){
+ const amt = parseFloat($('tAmt').value) || 0;
+ if(amt < 10) return alert('⚠️ Minimum Top Up is $10.00!');
+ const tId = 'T' + Date.now();
+ await dbSet('aishop_topups/' + tId, { id: tId, user: activeUser, amount: amt, status: 'pending' });
+ $('tAmt').value = '';
+  alert('Top Up Request ($' + amt.toFixed(2) + ') Submitted!');
+
+ closeM('topupModal');
+}
+
+async function handleT(tId, status, u, amt){
+ await dbPatch('aishop_topups/' + tId, { status });
+ if(status === 'approved' && allUsersData[u]){
+  let hist = Array.isArray(allUsersData[u].topupHistory) ? [...allUsersData[u].topupHistory] : [];
+  hist.unshift({ amount: Number(amt), txid: makeTxid(), date: getExactDate() });
+  await dbPatch('aishop_users/' + u, {
+   b: Number(allUsersData[u].b || 0) + Number(amt),
+   topupHistory: hist
+  });
+ }
+ alert('Top Up ' + status + '!');
+ loadAdminData();
+}
+
 function saveAddress(){if(savedWallet) return alert('Address locked!');const inp=$('userWallet'),w=inp.value.trim();if(!w) return alert('Enter USDT (BEP-20) address!');savedWallet=w;inp.readOnly=true;inp.style.background='#f1f5f9';const btn=$('saveAddrBtn');btn.innerText='🔒 Address Locked';btn.style.background='#64748b';btn.disabled=true;syncAll();alert('Withdraw Address Saved & Locked!');}
 function updatePass(){const np=$('newP').value,cp=$('conP').value;if(!np||!cp) return alert('Fill password fields!');if(np!==cp) return alert('Passwords do not match!');savedPass=np;localStorage.setItem(PASS_KEY,np);$('oldP').value=savedPass;syncAll();alert('Password Updated!');$('newP').value='';$('conP').value='';}
 
@@ -677,13 +827,19 @@ async function submitWithdraw(){
 
 
 async function handleW(wId, status, u, amt){
- await dbPatch('aishop_withdraws/' + wId, { status });
+ let patchData = { status };
+ if(status === 'approved'){
+  patchData.txid = makeTxid();
+  patchData.approvedDate = getExactDate();
+ }
+ await dbPatch('aishop_withdraws/' + wId, patchData);
  if(status==='rejected' && allUsersData[u]){
   await dbPatch('aishop_users/' + u, { b: Number(allUsersData[u].b||0) + Number(amt) });
  }
  alert('Withdraw ' + status + '!');
  loadAdminData();
 }
+
 
 function showBox(){$('sb').style.display='block';$('pi').value=''}
 function verify(){const p=$('pi');if(p.value==='Khubaib786'){p.value='';$('sb').style.display='none';$('ap').style.display='block';buildTasks();loadAdminData();}else{p.value='';alert('Wrong Password!');}}
@@ -715,14 +871,20 @@ function updateNotif(){notif=Math.max(0,notif-1);const b1=$('n1');if(notif>0) b1
 async function dep(){
  const u=$('du').value,amt=parseFloat($('da').value)||0,ord=parseInt($('ao').value)||0;
  if(!u || !allUsersData[u]) return alert('Select a valid user!');
+ let hist = Array.isArray(allUsersData[u].topupHistory) ? [...allUsersData[u].topupHistory] : [];
+ if(amt > 0){
+  hist.unshift({ amount: amt, txid: makeTxid(), date: getExactDate() });
+ }
  await dbPatch("aishop_users/" + u, {
   b: Number(allUsersData[u].b || 0) + amt,
-  o: Number(allUsersData[u].o || 0) + ord
+  o: Number(allUsersData[u].o || 0) + ord,
+  topupHistory: hist
  });
  $('da').value='';$('ao').value='';
  alert('$'+amt+' & '+ord+' Orders sent to '+u+'!');
  loadAdminData();
 }
+
 
 async function pubTask(){
  const u=$('tu').value,chks=document.querySelectorAll('.tchk:checked');if(chks.length===0) return alert('Select at least 1 task!');
@@ -755,8 +917,16 @@ function showAuth(which){
 
 async function loadUserData(){
  if(!activeUser || Date.now() < lockSyncUntil) return;
-
  const d = await dbGet("aishop_users/" + activeUser);
+ if(Date.now() < lockSyncUntil) return;
+ if(d === null){
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(USER_KEY);
+  activeUser = "";
+  showAuth("register");
+  alert("⚠️ Your account has been removed by Admin. Please register again.");
+  return;
+ }
  if(!d) return;
  b = Number(d.b || 0); c = Number(d.c || 0); o = Number(d.o || 0);
  isApproved = Boolean(d.approved); savedPass = d.pass || "123456"; savedWallet = d.wallet || "";
@@ -765,6 +935,7 @@ async function loadUserData(){
  msgs = Array.isArray(d.msgs) ? d.msgs : [];
  applyUI();
 }
+
 
 async function loadAdminData(){
  const users = await dbGet("aishop_users");
@@ -812,6 +983,20 @@ async function loadAdminData(){
    renderAdminChat();
   }
  }
+  const tData = await dbGet("aishop_topups");
+ const tBox = $('tReqList');
+ if(tBox){
+  let th = '';
+  if(tData){
+   Object.values(tData).reverse().forEach(t => {
+    if(t.status === 'pending'){
+     th += `<div class="row"><div><b>${t.user}</b> - <span style="color:#16a34a;font-weight:700">+$${Number(t.amount).toFixed(2)}</span><br><small style="color:#475569;font-size:10px">USDT (BEP-20) Deposit</small></div><div style="flex-shrink:0"><button class="ok" onclick="handleT('${t.id}','approved','${t.user}',${t.amount})">Approve</button><button class="no" onclick="handleT('${t.id}','rejected','${t.user}',${t.amount})">Reject</button></div></div>`;
+    }
+   });
+  }
+  tBox.innerHTML = th || '<div style="font-size:12px;color:#94a3b8;margin-top:6px">No pending top up requests.</div>';
+ }
+
  const wData = await dbGet("aishop_withdraws");
  const box = $('wReqList');
  if(box){
