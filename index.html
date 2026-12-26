@@ -884,6 +884,58 @@ if(localStorage.getItem(SESSION_KEY)==="yes" && localStorage.getItem(USER_KEY)){
 } else {
  showAuth(localStorage.getItem(USER_KEY)?"login":"register");
 }
+window.addEventListener('offline', () => {
+ alert('⚠️ No Internet Connection! Please turn on data/Wi-Fi.');
+ document.body.style.pointerEvents = 'none';
+});
+window.addEventListener('online', () => {
+ document.body.style.pointerEvents = 'auto';
+});
+let navHistory = ['Profile'];
+let isGoingBack = false;
+
+const origNavTo = navTo;
+navTo = function(pg){
+ origNavTo(pg);
+ if(!isGoingBack && navHistory[navHistory.length - 1] !== pg){
+  navHistory.push(pg);
+  window.history.pushState({step: navHistory.length}, '', '');
+ }
+};
+
+const origOpenM = openM;
+openM = function(id){
+ origOpenM(id);
+ if($(id) && $(id).style.display === 'block'){
+  navHistory.push('MODAL:' + id);
+  window.history.pushState({step: navHistory.length}, '', '');
+ }
+};
+
+window.history.pushState({step: 1}, '', '');
+window.addEventListener('popstate', () => {
+ const pop = $('infoPop');
+ if(pop && pop.style.display === 'flex'){
+  closePop();
+  window.history.pushState({step: navHistory.length}, '', '');
+  return;
+ }
+ if(navHistory.length > 1){
+  const current = navHistory.pop();
+  if(current.startsWith('MODAL:')){
+   closeM(current.replace('MODAL:', ''));
+  } else {
+   const prev = navHistory[navHistory.length - 1];
+   if(prev && !prev.startsWith('MODAL:')){
+    isGoingBack = true;
+    origNavTo(prev);
+    isGoingBack = false;
+   }
+  }
+ }
+ window.history.pushState({step: navHistory.length}, '', '');
+});
+
 </script>
 </body>
 </html>
